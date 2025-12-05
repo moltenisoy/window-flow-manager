@@ -28,11 +28,11 @@ call :log "[contingency] Starting contingency build flow"
 REM Try clean install (lockfile-friendly)
 if exist package-lock.json (
   call :log "[contingency] Running npm ci (lockfile present)"
-  npm ci >>"%LOG%" 2>&1
+  call npm ci >>"%LOG%" 2>&1
   if %errorlevel% neq 0 goto retry_install
 ) else (
   call :log "[contingency] Running npm install (no lockfile)"
-  npm install >>"%LOG%" 2>&1
+  call npm install >>"%LOG%" 2>&1
   if %errorlevel% neq 0 goto retry_install
 )
 
@@ -43,8 +43,8 @@ call :log "[contingency] Initial install failed (code %errorlevel%). Retrying af
 if exist node_modules (
   rmdir /s /q node_modules >>"%LOG%" 2>&1
 )
-npm cache clean --force >>"%LOG%" 2>&1
-npm install >>"%LOG%" 2>&1
+call npm cache clean --force >>"%LOG%" 2>&1
+call npm install >>"%LOG%" 2>&1
 if %errorlevel% neq 0 (
   call :log "[contingency] Install failed again (code %errorlevel%). See %LOG% for details."
   exit /b %errorlevel%
@@ -52,7 +52,7 @@ if %errorlevel% neq 0 (
 
 :build
 call :log "[contingency] Running production build (npm run build)"
-npm run build >>"%LOG%" 2>&1
+call npm run build >>"%LOG%" 2>&1
 if %errorlevel% neq 0 (
   call :log "[contingency] Build failed (code %errorlevel%). See %LOG%"
   exit /b %errorlevel%

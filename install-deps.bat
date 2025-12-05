@@ -22,7 +22,7 @@ if %errorlevel% neq 0 (
 )
 
 echo [install] Installing workspace dependencies...
-npm install
+call npm install
 if %errorlevel% neq 0 (
   echo [install] npm install failed with error %errorlevel%.
   exit /b %errorlevel%

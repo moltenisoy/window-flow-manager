@@ -22,14 +22,14 @@ if %errorlevel% neq 0 (
 )
 
 echo [build] Installing dependencies (if needed)...
-npm install
+call npm install
 if %errorlevel% neq 0 (
   echo [build] npm install failed with error %errorlevel%.
   exit /b %errorlevel%
 )
 
 echo [build] Running production build...
-npm run build
+call npm run build
 if %errorlevel% neq 0 (
   echo [build] Build failed with error %errorlevel%.
   exit /b %errorlevel%
@@ -58,7 +58,7 @@ if not exist dist (
 if exist "%OUTPUT_EXE%" del /f /q "%OUTPUT_EXE%"
 
 echo [build] Packaging executable with pkg (target: %PKG_TARGET%)...
-npx pkg "%SERVE_SCRIPT%" --targets %PKG_TARGET% --output "%OUTPUT_EXE%" --assets "%CD%\dist\**\*"
+call npx pkg "%SERVE_SCRIPT%" --targets %PKG_TARGET% --output "%OUTPUT_EXE%" --assets "%CD%\dist\**\*"
 if %errorlevel% neq 0 (
   echo [build] pkg failed with error %errorlevel%.
   exit /b %errorlevel%
