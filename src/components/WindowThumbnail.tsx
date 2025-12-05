@@ -20,6 +20,21 @@ export function WindowThumbnail({
   style,
   className
 }: WindowThumbnailProps) {
+  const generateThumbnailPattern = (url: string) => {
+    const hash = url.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
+    const hue = hash % 360
+    const saturation = 40 + (hash % 30)
+    const lightness = 20 + (hash % 15)
+    
+    return {
+      background: `linear-gradient(135deg, 
+        oklch(${lightness / 100} ${saturation / 100} ${hue}) 0%,
+        oklch(${(lightness + 10) / 100} ${(saturation + 10) / 100} ${(hue + 30) % 360}) 50%,
+        oklch(${(lightness + 5) / 100} ${saturation / 100} ${(hue + 60) % 360}) 100%
+      )`
+    }
+  }
+
   return (
     <motion.div
       layout
@@ -36,22 +51,32 @@ export function WindowThumbnail({
       whileHover={{ scale: isSelected ? 1.05 : 1.08 }}
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
     >
-      <div className="aspect-video bg-gradient-to-br from-primary/30 via-secondary/20 to-muted/30 relative overflow-hidden">
+      <div className="aspect-video relative overflow-hidden" style={generateThumbnailPattern(process.url)}>
+        <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
+        
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-4 border-2 border-white/40 rounded-lg" />
+          <div className="absolute top-8 left-8 right-8 h-2 bg-white/30 rounded" />
+          <div className="absolute top-14 left-8 right-16 h-2 bg-white/20 rounded" />
+          <div className="absolute top-20 left-8 right-12 h-2 bg-white/20 rounded" />
+          <div className="absolute bottom-8 left-8 right-8 h-16 bg-white/20 rounded" />
+        </div>
+
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center space-y-4 p-6">
-            <div className="text-6xl">{process.favicon}</div>
+          <div className="text-center space-y-4 p-6 bg-black/30 backdrop-blur-sm rounded-lg">
+            <div className="text-6xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{process.favicon}</div>
             <div className="space-y-2">
-              <h3 className="text-xl font-semibold text-foreground/90 line-clamp-2">
+              <h3 className="text-xl font-semibold text-white drop-shadow-lg line-clamp-2">
                 {process.title}
               </h3>
-              <p className="text-sm text-muted-foreground font-mono line-clamp-1">
-                {process.url}
+              <p className="text-sm text-white/80 font-mono line-clamp-1 drop-shadow">
+                {new URL(process.url).hostname}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+        <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
         
         <div 
           className="absolute top-0 left-0 right-0 h-8 bg-card/90 backdrop-blur-sm border-b border-border/30 
@@ -76,7 +101,7 @@ export function WindowThumbnail({
         className="absolute top-2 right-2 w-8 h-8 rounded-full bg-destructive/90 
                    backdrop-blur-sm flex items-center justify-center
                    opacity-0 group-hover:opacity-100 transition-opacity
-                   hover:bg-destructive hover:scale-110 active:scale-95"
+                   hover:bg-destructive hover:scale-110 active:scale-95 z-50"
       >
         <X size={16} weight="bold" className="text-destructive-foreground" />
       </button>

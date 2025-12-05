@@ -19,12 +19,12 @@ This requires multiple view modes (Flip 3D carousel, Stage Manager grid, list vi
 - **Progression**: User hovers over thumbnail → Thumbnail scales up → User double-clicks → Enlarged preview appears → Shows full process details → Single click selects process in main view
 - **Success criteria**: Smooth thumbnail animations, instant selection feedback, readable text at all sizes, live updates reflect process changes
 
-### Central Active Window Area
-- **Functionality**: Large central area displaying the currently selected process with full details, memory stats, and controls
-- **Purpose**: Provides focused view of the active window with all relevant information and actions
-- **Trigger**: Automatically displays selected process from sidebar or view mode
-- **Progression**: User selects process → Central view transitions with 3D rotation effect → Process details appear → User can expand to fullscreen → Can terminate or interact with process
-- **Success criteria**: Smooth 3D transition effects, clear information hierarchy, responsive controls, fullscreen mode works seamlessly
+### Central Active Window Area with Interactive Controls
+- **Functionality**: Displays the currently selected process with full details, memory stats, and interactive controls including left-click to focus, right-click for settings, and long-press to drag/resize
+- **Purpose**: Provides focused view of the active window with all relevant information and actions, including window manipulation
+- **Trigger**: Automatically displays selected process from carousel, user can interact with left-click, right-click, or long-press
+- **Progression**: User left-clicks → Process focuses with toast notification → User right-clicks → Settings dialog opens → User long-presses (300ms) → Other thumbnails disappear → Single draggable card appears → User can move card by dragging → User can resize from bottom-right corner → Close button appears top-right → User clicks X to exit drag mode
+- **Success criteria**: Smooth transitions, long-press detection works reliably, dragging is smooth, resizing maintains aspect ratio feel, close button is always accessible, other windows hide cleanly during drag mode
 
 ### 3D Flip View (Carousel Mode)
 - **Functionality**: Display processes/windows in a 3D carousel with perspective depth, allowing users to rotate through items
@@ -62,18 +62,18 @@ This requires multiple view modes (Flip 3D carousel, Stage Manager grid, list vi
 - **Success criteria**: Shows real tab titles and URLs, updates when tabs open/close, displays favicon when available
 
 ### Keyboard Shortcuts
-- **Functionality**: Support Alt+Tab (or Ctrl+Tab for web), arrow keys for navigation, Enter to select, Escape to close
-- **Purpose**: Enables power users to navigate without touching the mouse
-- **Trigger**: User presses keyboard combination
-- **Progression**: User presses shortcut → Modal opens in last-used view mode → Arrow keys navigate → Visual indicator follows selection → Enter confirms → Modal closes smoothly
-- **Success criteria**: All shortcuts work reliably, visual feedback is immediate, no conflicts with browser defaults
+- **Functionality**: Support Alt+Tab (or Ctrl+Tab for web), arrow keys for navigation, mouse wheel scrolling, Enter to select, Escape to close
+- **Purpose**: Enables power users to navigate without touching the mouse through keyboard or mouse wheel
+- **Trigger**: User presses keyboard combination or scrolls mouse wheel
+- **Progression**: User presses shortcut/scrolls → App cycles through processes → Arrow keys/wheel navigate → Visual indicator follows selection → Enter confirms → Process focuses
+- **Success criteria**: All shortcuts work reliably including Alt+Tab forward/backward with Shift, mouse wheel scrolling, visual feedback is immediate, no conflicts with browser defaults
 
 ### Settings Panel
 - **Functionality**: Configure default view mode, keyboard shortcuts, animation speed, theme preferences
 - **Purpose**: Allows personalization and accessibility adjustments
-- **Trigger**: User clicks settings icon in header
-- **Progression**: User opens settings → Sees current preferences → Changes options → Settings auto-save via useKV → Changes apply immediately
-- **Success criteria**: All settings persist across sessions, changes reflect instantly in UI
+- **Trigger**: User right-clicks on any window thumbnail
+- **Progression**: User right-clicks on any card → Settings dialog opens → Sees current preferences → Changes options → Settings auto-save via useKV → Changes apply immediately
+- **Success criteria**: All settings persist across sessions, changes reflect instantly in UI, accessible from any thumbnail
 
 ### System Statistics Dashboard
 - **Functionality**: Display estimated tab memory usage, total process count, uptime simulation, and performance metrics
