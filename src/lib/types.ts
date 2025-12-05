@@ -20,7 +20,6 @@ export interface AppSettings {
   defaultView: ViewMode
   carouselStyle: CarouselStyle
   animationSpeed: number
-  showSystemStats: boolean
   keyboardShortcuts: boolean
   sidebarPosition: SidebarPosition
   sidebarVisible: boolean
@@ -35,6 +34,7 @@ export interface AppSettings {
   autoHideEdgeWidth: number
   autoHideEdgeHeight: number
   autoHideDelay: number
+  stageManagerScrollMode: boolean
 }
 
 export interface QuickLaunchApp {

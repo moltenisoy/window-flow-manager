@@ -8,7 +8,6 @@ import { SettingsDialog } from './components/SettingsDialog'
 import { Flip3DView } from './components/Flip3DView'
 import { StageManagerView } from './components/StageManagerView'
 import { ListView } from './components/ListView'
-import { SystemStats } from './components/SystemStats'
 import { SidebarThumbnails } from './components/SidebarThumbnails'
 import { AppDock } from './components/AppDock'
 import { toast } from 'sonner'
@@ -17,7 +16,6 @@ const defaultSettings: AppSettings = {
   defaultView: 'flip3d',
   carouselStyle: 'default',
   animationSpeed: 1,
-  showSystemStats: false,
   keyboardShortcuts: true,
   sidebarPosition: 'left',
   sidebarVisible: false,
@@ -31,7 +29,8 @@ const defaultSettings: AppSettings = {
   autoHideEnabled: false,
   autoHideEdgeWidth: 50,
   autoHideEdgeHeight: 80,
-  autoHideDelay: 300
+  autoHideDelay: 300,
+  stageManagerScrollMode: false
 }
 
 function App() {
@@ -404,6 +403,7 @@ function App() {
           thumbnailSize={activeSettings.thumbnailSize}
           showMemory={activeSettings.showMemoryOnThumbnails}
           uniformAspectRatio={activeSettings.uniformAspectRatio}
+          scrollMode={activeSettings.stageManagerScrollMode}
         />
       )}
       
@@ -469,10 +469,6 @@ function App() {
           onSelect={handleLeftClick}
           position={activeSettings.dockPosition}
         />
-      )}
-
-      {activeSettings.showSystemStats && (
-        <SystemStats processes={filteredProcesses} />
       )}
 
       {isDocked && draggedProcess && (

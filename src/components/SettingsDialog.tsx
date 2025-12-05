@@ -201,24 +201,6 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
 
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
-                  <Label htmlFor="show-stats" className="text-base font-semibold">
-                    Show System Statistics
-                  </Label>
-                  <p className="text-sm text-muted-foreground">
-                    Display memory usage and process counts
-                  </p>
-                </div>
-                <Switch
-                  id="show-stats"
-                  checked={settings.showSystemStats}
-                  onCheckedChange={(checked) => updateSetting('showSystemStats', checked)}
-                />
-              </div>
-
-              <Separator />
-
-              <div className="flex items-center justify-between">
-                <div className="space-y-1">
                   <Label htmlFor="keyboard-shortcuts" className="text-base font-semibold">
                     Keyboard Shortcuts
                   </Label>
@@ -235,6 +217,24 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
             </div>
 
             <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <Label htmlFor="stage-scroll-mode" className="text-base font-semibold">
+                    Stage Manager Scroll Mode
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    Enable mouse wheel scrolling with zoom effect in Stage Manager
+                  </p>
+                </div>
+                <Switch
+                  id="stage-scroll-mode"
+                  checked={settings.stageManagerScrollMode}
+                  onCheckedChange={(checked) => updateSetting('stageManagerScrollMode', checked)}
+                />
+              </div>
+
+              <Separator />
+
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <Label htmlFor="auto-hide" className="text-base font-semibold">

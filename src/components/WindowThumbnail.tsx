@@ -50,13 +50,10 @@ export function WindowThumbnail({
       >
         <div 
           className={cn(
-            "relative overflow-hidden",
-            uniformAspectRatio ? "aspect-video" : "min-h-[120px]"
+            "relative overflow-hidden w-full h-full"
           )} 
         >
-          <div className="w-full h-full scale-[0.35] origin-top-left">
-            <WindowContent process={process} scale={0.35} />
-          </div>
+          <WindowContent process={process} scale={0.35} />
 
           <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
         </div>
@@ -110,18 +107,13 @@ export function WindowThumbnail({
     >
       <div 
         className={cn(
-          "relative overflow-hidden",
+          "relative overflow-hidden w-full h-full",
           uniformAspectRatio 
             ? (featured ? "h-full" : "aspect-video")
             : (featured ? "h-full" : "min-h-[280px]")
         )}
       >
-        <div className={cn(
-          "w-full h-full origin-top-left",
-          featured ? "scale-100" : "scale-[0.5]"
-        )}>
-          <WindowContent process={process} scale={featured ? 1 : 0.5} />
-        </div>
+        <WindowContent process={process} scale={featured ? 1 : 0.5} />
 
         <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
         

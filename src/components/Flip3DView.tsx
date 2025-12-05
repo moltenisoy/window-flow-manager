@@ -197,12 +197,6 @@ export function Flip3DView({
           <CaretLeft size={24} weight="bold" />
         </Button>
         
-        <div className="glass-effect px-6 py-3 rounded-full">
-          <span className="font-mono text-sm">
-            {selectedIndex + 1} / {processes.length}
-          </span>
-        </div>
-        
         <Button
           size="lg"
           variant="secondary"
