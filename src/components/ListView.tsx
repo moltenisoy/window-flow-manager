@@ -10,6 +10,8 @@ interface ListViewProps {
   onMouseDown: (e: React.MouseEvent, process: ProcessInfo, index: number) => void
   onMouseUp: () => void
   thumbnailSize: ThumbnailSize
+  showMemory?: boolean
+  uniformAspectRatio?: boolean
 }
 
 const gridColsMap = {
@@ -26,7 +28,9 @@ export function ListView({
   onKill,
   onMouseDown,
   onMouseUp,
-  thumbnailSize
+  thumbnailSize,
+  showMemory = false,
+  uniformAspectRatio = true
 }: ListViewProps) {
   return (
     <ScrollArea className="h-full">
@@ -42,6 +46,8 @@ export function ListView({
               isSelected={index === selectedIndex}
               onClick={() => onSelect(index)}
               onKill={() => onKill(process.id)}
+              showMemory={showMemory}
+              uniformAspectRatio={uniformAspectRatio}
             />
           </div>
         ))}

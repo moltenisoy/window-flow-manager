@@ -28,6 +28,8 @@ export interface AppSettings {
   blurStrength: number
   thumbnailSize: ThumbnailSize
   processBlacklist: string[]
+  showMemoryOnThumbnails: boolean
+  uniformAspectRatio: boolean
 }
 
 export interface QuickLaunchApp {

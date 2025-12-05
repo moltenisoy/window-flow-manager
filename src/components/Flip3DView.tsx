@@ -13,6 +13,8 @@ interface Flip3DViewProps {
   animationSpeed: number
   carouselStyle: CarouselStyle
   thumbnailSize: ThumbnailSize
+  showMemory?: boolean
+  uniformAspectRatio?: boolean
 }
 
 const sizeMap = {
@@ -31,7 +33,9 @@ export function Flip3DView({
   onMouseUp,
   animationSpeed,
   carouselStyle,
-  thumbnailSize
+  thumbnailSize,
+  showMemory = false,
+  uniformAspectRatio = true
 }: Flip3DViewProps) {
   const handlePrevious = () => {
     onSelect(selectedIndex > 0 ? selectedIndex - 1 : processes.length - 1)
@@ -171,6 +175,8 @@ export function Flip3DView({
                 isSelected={index === selectedIndex}
                 onClick={() => index === selectedIndex && onSelect(index)}
                 onKill={() => onKill(process.id)}
+                showMemory={showMemory}
+                uniformAspectRatio={uniformAspectRatio}
               />
             </div>
           ))}

@@ -12,6 +12,8 @@ interface WindowThumbnailProps {
   className?: string
   compact?: boolean
   featured?: boolean
+  showMemory?: boolean
+  uniformAspectRatio?: boolean
 }
 
 export function WindowThumbnail({ 
@@ -22,7 +24,9 @@ export function WindowThumbnail({
   style,
   className,
   compact = false,
-  featured = false
+  featured = false,
+  showMemory = false,
+  uniformAspectRatio = true
 }: WindowThumbnailProps) {
   const generateThumbnailPattern = (url: string) => {
     const hash = url.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
@@ -56,7 +60,13 @@ export function WindowThumbnail({
         whileHover={{ scale: 1.05 }}
         transition={{ type: "spring", stiffness: 400, damping: 25 }}
       >
-        <div className="aspect-video relative overflow-hidden" style={generateThumbnailPattern(process.url)}>
+        <div 
+          className={cn(
+            "relative overflow-hidden",
+            uniformAspectRatio ? "aspect-video" : "h-full"
+          )} 
+          style={generateThumbnailPattern(process.url)}
+        >
           <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
           
           <div className="absolute inset-0 flex items-center justify-center">
@@ -78,6 +88,14 @@ export function WindowThumbnail({
         >
           <X size={12} weight="bold" className="text-destructive-foreground" />
         </button>
+
+        {showMemory && (
+          <div className="absolute bottom-2 right-2 px-2 py-1 rounded-md bg-black/70 backdrop-blur-sm">
+            <span className="text-xs text-white font-mono font-semibold">
+              {process.memoryUsage.toFixed(0)} MB
+            </span>
+          </div>
+        )}
 
         <div className="absolute bottom-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-t border-border/30 px-2 py-1">
           <p className="text-xs text-foreground/80 truncate font-medium">
@@ -108,7 +126,9 @@ export function WindowThumbnail({
       <div 
         className={cn(
           "relative overflow-hidden",
-          featured ? "h-full" : "aspect-video"
+          uniformAspectRatio 
+            ? (featured ? "h-full" : "aspect-video")
+            : "h-full"
         )} 
         style={generateThumbnailPattern(process.url)}
       >
@@ -180,7 +200,15 @@ export function WindowThumbnail({
         <X size={16} weight="bold" className="text-destructive-foreground" />
       </button>
 
-      {!featured && (
+      {showMemory && !featured && (
+        <div className="absolute bottom-2 right-2 px-2 py-1 rounded-md bg-black/70 backdrop-blur-sm">
+          <span className="text-xs text-white font-mono font-semibold">
+            {process.memoryUsage.toFixed(0)} MB
+          </span>
+        </div>
+      )}
+
+      {!featured && !showMemory && (
         <div className="absolute bottom-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-t border-border/30 p-2">
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground font-mono">

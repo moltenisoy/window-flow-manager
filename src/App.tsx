@@ -25,7 +25,9 @@ const defaultSettings: AppSettings = {
   dockPosition: 'bottom',
   blurStrength: 12,
   thumbnailSize: 'medium',
-  processBlacklist: []
+  processBlacklist: [],
+  showMemoryOnThumbnails: true,
+  uniformAspectRatio: true
 }
 
 function App() {
@@ -38,6 +40,8 @@ function App() {
   const [draggedProcess, setDraggedProcess] = useState<ProcessInfo | null>(null)
   const [dragPosition, setDragPosition] = useState({ x: 0, y: 0 })
   const [dragSize, setDragSize] = useState({ width: 500, height: 350 })
+  const [isDocked, setIsDocked] = useState(false)
+  const [dockedPosition, setDockedPosition] = useState({ x: 0, y: 0 })
   const dragStartPos = useRef({ x: 0, y: 0 })
   const dragMode = useRef<'move' | 'resize' | null>(null)
   const longPressTimer = useRef<NodeJS.Timeout | null>(null)
@@ -153,6 +157,7 @@ function App() {
     
     longPressTimer.current = setTimeout(() => {
       setIsDragging(true)
+      setIsDocked(false)
       setDraggedProcess(process)
       setDragPosition({ x: e.clientX - 250, y: e.clientY - 175 })
       dragStartPos.current = { x: e.clientX, y: e.clientY }
@@ -206,7 +211,24 @@ function App() {
   const closeDragMode = () => {
     setIsDragging(false)
     setDraggedProcess(null)
+    setIsDocked(false)
     dragMode.current = null
+    setDragSize({ width: 500, height: 350 })
+  }
+
+  const dockWindow = () => {
+    if (draggedProcess) {
+      setIsDocked(true)
+      setDockedPosition(dragPosition)
+      setIsDragging(false)
+      dragMode.current = null
+      toast.success('Window docked')
+    }
+  }
+
+  const undockWindow = () => {
+    setIsDocked(false)
+    setDraggedProcess(null)
     setDragSize({ width: 500, height: 350 })
   }
 
@@ -248,8 +270,20 @@ function App() {
               onClick={() => {}}
               onKill={handleKillProcess}
               className="w-full h-full"
+              showMemory={activeSettings.showMemoryOnThumbnails}
+              uniformAspectRatio={activeSettings.uniformAspectRatio}
             />
             
+            <button
+              onClick={dockWindow}
+              className="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-accent 
+                         flex items-center justify-center hover:scale-110 active:scale-95
+                         shadow-lg z-50 pointer-events-auto"
+              title="Dock window"
+            >
+              <span className="text-accent-foreground text-lg font-bold">📌</span>
+            </button>
+
             <button
               onClick={closeDragMode}
               className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-destructive 
@@ -293,6 +327,8 @@ function App() {
           animationSpeed={activeSettings.animationSpeed}
           carouselStyle={activeSettings.carouselStyle}
           thumbnailSize={activeSettings.thumbnailSize}
+          showMemory={activeSettings.showMemoryOnThumbnails}
+          uniformAspectRatio={activeSettings.uniformAspectRatio}
         />
       )}
       
@@ -305,6 +341,8 @@ function App() {
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
           thumbnailSize={activeSettings.thumbnailSize}
+          showMemory={activeSettings.showMemoryOnThumbnails}
+          uniformAspectRatio={activeSettings.uniformAspectRatio}
         />
       )}
       
@@ -317,6 +355,8 @@ function App() {
           onMouseDown={handleMouseDown}
           onMouseUp={handleMouseUp}
           thumbnailSize={activeSettings.thumbnailSize}
+          showMemory={activeSettings.showMemoryOnThumbnails}
+          uniformAspectRatio={activeSettings.uniformAspectRatio}
         />
       )}
     </div>
@@ -359,6 +399,39 @@ function App() {
 
       {activeSettings.showSystemStats && (
         <SystemStats processes={filteredProcesses} />
+      )}
+
+      {isDocked && draggedProcess && (
+        <div 
+          className="fixed pointer-events-auto z-50"
+          style={{
+            left: dockedPosition.x,
+            top: dockedPosition.y,
+            width: dragSize.width,
+            height: dragSize.height
+          }}
+        >
+          <div className="relative w-full h-full">
+            <WindowThumbnail
+              process={draggedProcess}
+              isSelected={true}
+              onClick={() => {}}
+              onKill={handleKillProcess}
+              className="w-full h-full"
+              showMemory={activeSettings.showMemoryOnThumbnails}
+              uniformAspectRatio={activeSettings.uniformAspectRatio}
+            />
+            
+            <button
+              onClick={undockWindow}
+              className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-destructive 
+                         flex items-center justify-center hover:scale-110 active:scale-95
+                         shadow-lg z-50 pointer-events-auto"
+            >
+              <span className="text-destructive-foreground text-lg font-bold">×</span>
+            </button>
+          </div>
+        </div>
       )}
       
       <SettingsDialog 

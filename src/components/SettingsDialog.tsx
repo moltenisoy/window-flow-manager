@@ -164,6 +164,42 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
 
             <div className="flex items-center justify-between">
               <div className="space-y-1">
+                <Label htmlFor="show-memory" className="text-base font-semibold">
+                  Show Memory on Thumbnails
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  Display RAM usage in the bottom-right corner of each thumbnail
+                </p>
+              </div>
+              <Switch
+                id="show-memory"
+                checked={settings.showMemoryOnThumbnails}
+                onCheckedChange={(checked) => updateSetting('showMemoryOnThumbnails', checked)}
+              />
+            </div>
+
+            <Separator />
+
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <Label htmlFor="uniform-aspect" className="text-base font-semibold">
+                  Uniform Aspect Ratio
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  Show all thumbnails with uniform dimensions (16:9) instead of native window aspect ratios
+                </p>
+              </div>
+              <Switch
+                id="uniform-aspect"
+                checked={settings.uniformAspectRatio}
+                onCheckedChange={(checked) => updateSetting('uniformAspectRatio', checked)}
+              />
+            </div>
+
+            <Separator />
+
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
                 <Label htmlFor="show-stats" className="text-base font-semibold">
                   Show System Statistics
                 </Label>

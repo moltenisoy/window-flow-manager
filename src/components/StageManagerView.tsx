@@ -10,6 +10,8 @@ interface StageManagerViewProps {
   onMouseDown: (e: React.MouseEvent, process: ProcessInfo, index: number) => void
   onMouseUp: () => void
   thumbnailSize: ThumbnailSize
+  showMemory?: boolean
+  uniformAspectRatio?: boolean
 }
 
 const sizeMap = {
@@ -26,7 +28,9 @@ export function StageManagerView({
   onKill,
   onMouseDown,
   onMouseUp,
-  thumbnailSize
+  thumbnailSize,
+  showMemory = false,
+  uniformAspectRatio = true
 }: StageManagerViewProps) {
   const featuredProcess = processes[selectedIndex]
   const otherProcesses = processes.filter((_, idx) => idx !== selectedIndex)
@@ -58,6 +62,8 @@ export function StageManagerView({
                   onClick={() => onSelect(actualIndex)}
                   onKill={() => onKill(process.id)}
                   compact
+                  showMemory={showMemory}
+                  uniformAspectRatio={uniformAspectRatio}
                 />
               </motion.div>
             )
