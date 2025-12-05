@@ -29,8 +29,11 @@ export function SystemStats({ processes }: SystemStatsProps) {
   }
 
   const totalProcesses = processes.length
-  const totalMemory = processes.reduce((sum, p) => sum + p.memoryUsage, 0).toFixed(1)
-  const averageMemory = (parseFloat(totalMemory) / totalProcesses).toFixed(1)
+  const totalMemoryValue = processes.reduce((sum, p) => sum + p.memoryUsage, 0)
+  const totalMemory = totalMemoryValue.toFixed(1)
+  const averageMemory = totalProcesses > 0
+    ? (totalMemoryValue / totalProcesses).toFixed(1)
+    : '0.0'
 
   return (
     <div className="fixed top-4 left-4 z-50 pointer-events-auto">
