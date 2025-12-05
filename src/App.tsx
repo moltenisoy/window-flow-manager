@@ -37,6 +37,7 @@ const defaultSettings: AppSettings = {
 function App() {
   const [allProcesses, setAllProcesses] = useState<ProcessInfo[]>([])
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const [stageSelectedIndex, setStageSelectedIndex] = useState<number | null>(null)
   const [showSettings, setShowSettings] = useState(false)
   const [settings, setSettings] = useKV<AppSettings>('app-settings', defaultSettings)
   const [currentView, setCurrentView] = useState<ViewMode>('flip3d')
@@ -213,6 +214,9 @@ function App() {
   const handleLeftClick = (index: number) => {
     if (isDragging) return
     setSelectedIndex(index)
+    if (currentView === 'stage') {
+      setStageSelectedIndex(index)
+    }
     toast.success(`Focused: ${filteredProcesses[index].title}`)
   }
 
@@ -401,7 +405,7 @@ function App() {
       {currentView === 'stage' && (
         <StageManagerView
           processes={filteredProcesses}
-          selectedIndex={selectedIndex}
+          selectedIndex={stageSelectedIndex}
           onSelect={handleLeftClick}
           onKill={handleKillProcess}
           onMouseDown={handleMouseDown}
