@@ -84,37 +84,21 @@ if not exist dist (
 )
 
 REM ----------------------------------------------------------------------------
-REM 4. Packaging Executable
+REM 4. Packaging Executable (Electron)
 REM ----------------------------------------------------------------------------
 
-set "SERVE_SCRIPT=%TEMP%\spark-serve-dist.js"
-set "PKG_TARGET=node18-win-x64"
-set "OUTPUT_EXE=%CD%\dist\window-flow-manager.exe"
+call :log "[package] Building Electron app for Windows..."
 
-call :log "[package] Generating server script..."
-
-REM Create a minimal static file server script
->"%SERVE_SCRIPT%" echo const http = require("http");
->>"%SERVE_SCRIPT%" echo const path = require("path");
->>"%SERVE_SCRIPT%" echo const fs = require("fs");
->>"%SERVE_SCRIPT%" echo const distDir = path.join(__dirname, "dist");
->>"%SERVE_SCRIPT%" echo const mime = {".html":"text/html",".js":"application/javascript",".css":"text/css",".json":"application/json",".png":"image/png",".jpg":"image/jpeg",".jpeg":"image/jpeg",".gif":"image/gif",".svg":"image/svg+xml",".ico":"image/x-icon",".webp":"image/webp",".woff":"font/woff",".woff2":"font/woff2",".ttf":"font/ttf"};
->>"%SERVE_SCRIPT%" echo const port = process.env.PORT || 4173;
->>"%SERVE_SCRIPT%" echo const send = (res, status, body, type = "text/plain") => {res.writeHead(status, {"Content-Type": type});res.end(body);};
->>"%SERVE_SCRIPT%" echo http.createServer((req, res) => {const urlPath = req.url.split("?")[0];let filePath = path.join(distDir, urlPath.replace(/^\//, ""));if (urlPath.endsWith("/")) filePath = path.join(distDir, urlPath, "index.html");if (!filePath.startsWith(distDir)) return send(res, 403, "Forbidden");fs.stat(filePath, (err, stats) => {if (err || !stats.isFile()) {const fallback = path.join(distDir, "index.html");return fs.readFile(fallback, (err2, data) => err2 ? send(res, 404, "Not found") : send(res, 200, data, "text/html"));}const ext = path.extname(filePath).toLowerCase();const type = mime[ext] || "application/octet-stream";fs.readFile(filePath, (readErr, data) => readErr ? send(res, 500, "Server error") : send(res, 200, data, type));});}).listen(port, () => console.log(`Serving dist on http://localhost:${port}`));
-
-call :log "[package] Packaging executable (target: %PKG_TARGET%)..."
-
-REM Use npx pkg to package the script and assets
-call npx pkg "%SERVE_SCRIPT%" --targets %PKG_TARGET% --output "%OUTPUT_EXE%" --assets "dist\**\*" >>"%LOG%" 2>&1
+REM Run the electron build script defined in package.json
+call npm run build:win >>"%LOG%" 2>&1
 if %errorlevel% neq 0 (
-  call :log "[error] Packaging failed. Check %LOG%."
+  call :log "[error] Electron build failed. Check %LOG%."
   exit /b %errorlevel%
 )
 
-call :log "[success] Build complete! Executable created at:"
-call :log "          %OUTPUT_EXE%"
-call :log "          (Run this exe to start the application)"
+call :log "[success] Build complete! Installer created at:"
+call :log "          dist-electron\Window Flow Manager Setup 0.0.0.exe"
+call :log "          (Run this to install the application)"
 
 exit /b 0
 
