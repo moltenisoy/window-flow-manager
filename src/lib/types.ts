@@ -10,11 +10,14 @@ export interface ProcessInfo {
 }
 
 export type ViewMode = 'flip3d' | 'stage' | 'list'
+export type CarouselStyle = 'default' | 'diagonal' | 'perspective45' | 'pseudo3d'
 export type SidebarPosition = 'left' | 'right'
 export type DockPosition = 'bottom' | 'top'
+export type ThumbnailSize = 'small' | 'medium' | 'large' | 'xlarge'
 
 export interface AppSettings {
   defaultView: ViewMode
+  carouselStyle: CarouselStyle
   animationSpeed: number
   showSystemStats: boolean
   keyboardShortcuts: boolean
@@ -23,7 +26,8 @@ export interface AppSettings {
   dockVisible: boolean
   dockPosition: DockPosition
   blurStrength: number
-  thumbnailSize: 'small' | 'medium' | 'large'
+  thumbnailSize: ThumbnailSize
+  processBlacklist: string[]
 }
 
 export interface QuickLaunchApp {

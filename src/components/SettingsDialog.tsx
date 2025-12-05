@@ -3,9 +3,14 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
-import { AppSettings, ViewMode, SidebarPosition, DockPosition } from '@/lib/types'
+import { AppSettings, ViewMode, SidebarPosition, DockPosition, CarouselStyle, ThumbnailSize } from '@/lib/types'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { Input } from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { X } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { Badge } from '@/components/ui/badge'
 
 interface SettingsDialogProps {
   open: boolean
@@ -15,17 +20,30 @@ interface SettingsDialogProps {
 }
 
 export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange }: SettingsDialogProps) {
+  const [blacklistInput, setBlacklistInput] = useState('')
+
   const updateSetting = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) => {
     onSettingsChange({ ...settings, [key]: value })
   }
 
+  const addToBlacklist = () => {
+    if (blacklistInput.trim() && !settings.processBlacklist.includes(blacklistInput.toLowerCase().trim())) {
+      updateSetting('processBlacklist', [...settings.processBlacklist, blacklistInput.toLowerCase().trim()])
+      setBlacklistInput('')
+    }
+  }
+
+  const removeFromBlacklist = (item: string) => {
+    updateSetting('processBlacklist', settings.processBlacklist.filter(i => i !== item))
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-effect border-2 max-w-2xl max-h-[90vh]">
+      <DialogContent className="glass-effect border-2 max-w-3xl max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">Settings</DialogTitle>
           <DialogDescription>
-            Customize your process manager experience
+            Customize your window manager experience
           </DialogDescription>
         </DialogHeader>
 
@@ -43,11 +61,61 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="flip3d">Flip 3D Carousel</SelectItem>
+                  <SelectItem value="flip3d">3D Carousel</SelectItem>
                   <SelectItem value="stage">Stage Manager</SelectItem>
                   <SelectItem value="list">List View</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+
+            {settings.defaultView === 'flip3d' && (
+              <div className="space-y-3 ml-6">
+                <Label htmlFor="carousel-style" className="text-sm font-semibold">
+                  Carousel Style
+                </Label>
+                <Select
+                  value={settings.carouselStyle}
+                  onValueChange={(value: CarouselStyle) => updateSetting('carouselStyle', value)}
+                >
+                  <SelectTrigger id="carousel-style">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="default">Default 3D</SelectItem>
+                    <SelectItem value="diagonal">Diagonal Layout</SelectItem>
+                    <SelectItem value="perspective45">45° Perspective</SelectItem>
+                    <SelectItem value="pseudo3d">Pseudo 3D Stack</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Choose how windows are arranged in carousel mode
+                </p>
+              </div>
+            )}
+
+            <Separator />
+
+            <div className="space-y-3">
+              <Label htmlFor="thumbnail-size" className="text-base font-semibold">
+                Thumbnail Size
+              </Label>
+              <Select
+                value={settings.thumbnailSize}
+                onValueChange={(value: ThumbnailSize) => updateSetting('thumbnailSize', value)}
+              >
+                <SelectTrigger id="thumbnail-size">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="small">Small</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="large">Large</SelectItem>
+                  <SelectItem value="xlarge">Extra Large</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Controls the size of window thumbnails across all views
+              </p>
             </div>
 
             <Separator />
@@ -118,7 +186,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
                   Keyboard Shortcuts
                 </Label>
                 <p className="text-sm text-muted-foreground">
-                  Enable arrow keys and Enter for navigation
+                  Arrow keys, Alt+Tab, Enter, Ctrl+V to switch views
                 </p>
               </div>
               <Switch
@@ -147,44 +215,23 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
             </div>
 
             {settings.sidebarVisible && (
-              <>
-                <div className="space-y-3 ml-6">
-                  <Label htmlFor="sidebar-position" className="text-sm font-semibold">
-                    Sidebar Position
-                  </Label>
-                  <Select
-                    value={settings.sidebarPosition}
-                    onValueChange={(value: SidebarPosition) => updateSetting('sidebarPosition', value)}
-                  >
-                    <SelectTrigger id="sidebar-position">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="left">Left</SelectItem>
-                      <SelectItem value="right">Right</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-3 ml-6">
-                  <Label htmlFor="thumbnail-size" className="text-sm font-semibold">
-                    Thumbnail Size
-                  </Label>
-                  <Select
-                    value={settings.thumbnailSize}
-                    onValueChange={(value: 'small' | 'medium' | 'large') => updateSetting('thumbnailSize', value)}
-                  >
-                    <SelectTrigger id="thumbnail-size">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="small">Small</SelectItem>
-                      <SelectItem value="medium">Medium</SelectItem>
-                      <SelectItem value="large">Large</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </>
+              <div className="space-y-3 ml-6">
+                <Label htmlFor="sidebar-position" className="text-sm font-semibold">
+                  Sidebar Position
+                </Label>
+                <Select
+                  value={settings.sidebarPosition}
+                  onValueChange={(value: SidebarPosition) => updateSetting('sidebarPosition', value)}
+                >
+                  <SelectTrigger id="sidebar-position">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="left">Left</SelectItem>
+                    <SelectItem value="right">Right</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             )}
 
             <Separator />
@@ -195,7 +242,7 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
                   Show Quick Launch Dock
                 </Label>
                 <p className="text-sm text-muted-foreground">
-                  Display dock with favorite apps
+                  Display dock with quick process switching
                 </p>
               </div>
               <Switch
@@ -224,6 +271,49 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
                 </Select>
               </div>
             )}
+
+            <Separator />
+
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <Label className="text-base font-semibold">
+                  Process Blacklist
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  Hide specific processes by name (case-insensitive)
+                </p>
+              </div>
+
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Enter process name..."
+                  value={blacklistInput}
+                  onChange={(e) => setBlacklistInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      addToBlacklist()
+                    }
+                  }}
+                />
+                <Button onClick={addToBlacklist}>Add</Button>
+              </div>
+
+              {settings.processBlacklist.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {settings.processBlacklist.map((item) => (
+                    <Badge
+                      key={item}
+                      variant="secondary"
+                      className="px-3 py-1 cursor-pointer hover:bg-destructive/20"
+                      onClick={() => removeFromBlacklist(item)}
+                    >
+                      {item}
+                      <X size={14} className="ml-2" weight="bold" />
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </ScrollArea>
       </DialogContent>

@@ -10,6 +10,8 @@ interface WindowThumbnailProps {
   onKill: (id: string) => void
   style?: React.CSSProperties
   className?: string
+  compact?: boolean
+  featured?: boolean
 }
 
 export function WindowThumbnail({ 
@@ -18,7 +20,9 @@ export function WindowThumbnail({
   onClick, 
   onKill,
   style,
-  className
+  className,
+  compact = false,
+  featured = false
 }: WindowThumbnailProps) {
   const generateThumbnailPattern = (url: string) => {
     const hash = url.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
@@ -35,6 +39,55 @@ export function WindowThumbnail({
     }
   }
 
+  if (compact) {
+    return (
+      <motion.div
+        layout
+        onClick={onClick}
+        className={cn(
+          "relative rounded-lg overflow-hidden cursor-pointer group",
+          "bg-card border transition-all duration-200",
+          isSelected 
+            ? "border-accent shadow-[0_0_20px_rgba(77,212,232,0.4)]" 
+            : "border-border/50 hover:border-accent/50",
+          className
+        )}
+        style={style}
+        whileHover={{ scale: 1.05 }}
+        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+      >
+        <div className="aspect-video relative overflow-hidden" style={generateThumbnailPattern(process.url)}>
+          <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
+          
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="text-4xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{process.favicon}</div>
+          </div>
+
+          <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+        </div>
+
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            onKill(process.id)
+          }}
+          className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive/90 
+                     backdrop-blur-sm flex items-center justify-center
+                     opacity-0 group-hover:opacity-100 transition-opacity
+                     hover:bg-destructive hover:scale-110 active:scale-95 z-50"
+        >
+          <X size={12} weight="bold" className="text-destructive-foreground" />
+        </button>
+
+        <div className="absolute bottom-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-t border-border/30 px-2 py-1">
+          <p className="text-xs text-foreground/80 truncate font-medium">
+            {process.title}
+          </p>
+        </div>
+      </motion.div>
+    )
+  }
+
   return (
     <motion.div
       layout
@@ -43,15 +96,22 @@ export function WindowThumbnail({
         "relative rounded-xl overflow-hidden cursor-pointer group",
         "bg-card border-2 transition-all duration-300",
         isSelected 
-          ? "border-accent shadow-[0_0_30px_rgba(77,212,232,0.5)] scale-105" 
+          ? "border-accent shadow-[0_0_30px_rgba(77,212,232,0.5)]" 
           : "border-border/50 hover:border-accent/50",
+        featured && "h-full",
         className
       )}
       style={style}
-      whileHover={{ scale: isSelected ? 1.05 : 1.08 }}
+      whileHover={{ scale: featured ? 1 : (isSelected ? 1.05 : 1.08) }}
       transition={{ type: "spring", stiffness: 400, damping: 25 }}
     >
-      <div className="aspect-video relative overflow-hidden" style={generateThumbnailPattern(process.url)}>
+      <div 
+        className={cn(
+          "relative overflow-hidden",
+          featured ? "h-full" : "aspect-video"
+        )} 
+        style={generateThumbnailPattern(process.url)}
+      >
         <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
         
         <div className="absolute inset-0 opacity-10">
@@ -63,13 +123,27 @@ export function WindowThumbnail({
         </div>
 
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center space-y-4 p-6 bg-black/30 backdrop-blur-sm rounded-lg">
-            <div className="text-6xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{process.favicon}</div>
+          <div className={cn(
+            "text-center space-y-4 p-6 bg-black/30 backdrop-blur-sm rounded-lg",
+            featured && "p-12"
+          )}>
+            <div className={cn(
+              "drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]",
+              featured ? "text-9xl" : "text-6xl"
+            )}>
+              {process.favicon}
+            </div>
             <div className="space-y-2">
-              <h3 className="text-xl font-semibold text-white drop-shadow-lg line-clamp-2">
+              <h3 className={cn(
+                "font-semibold text-white drop-shadow-lg line-clamp-2",
+                featured ? "text-3xl" : "text-xl"
+              )}>
                 {process.title}
               </h3>
-              <p className="text-sm text-white/80 font-mono line-clamp-1 drop-shadow">
+              <p className={cn(
+                "text-white/80 font-mono line-clamp-1 drop-shadow",
+                featured ? "text-base" : "text-sm"
+              )}>
                 {new URL(process.url).hostname}
               </p>
             </div>
@@ -106,21 +180,23 @@ export function WindowThumbnail({
         <X size={16} weight="bold" className="text-destructive-foreground" />
       </button>
 
-      <div className="absolute bottom-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-t border-border/30 p-2">
-        <div className="flex items-center justify-between text-xs">
-          <span className="text-muted-foreground font-mono">
-            {process.memoryUsage.toFixed(1)} MB
-          </span>
-          <span className={cn(
-            "px-2 py-0.5 rounded-full font-medium",
-            process.isActive 
-              ? "bg-accent/20 text-accent" 
-              : "bg-muted/50 text-muted-foreground"
-          )}>
-            {process.isActive ? 'Active' : 'Background'}
-          </span>
+      {!featured && (
+        <div className="absolute bottom-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-t border-border/30 p-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground font-mono">
+              {process.memoryUsage.toFixed(1)} MB
+            </span>
+            <span className={cn(
+              "px-2 py-0.5 rounded-full font-medium",
+              process.isActive 
+                ? "bg-accent/20 text-accent" 
+                : "bg-muted/50 text-muted-foreground"
+            )}>
+              {process.isActive ? 'Active' : 'Background'}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
     </motion.div>
   )
 }
