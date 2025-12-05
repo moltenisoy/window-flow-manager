@@ -1,12 +1,12 @@
 export interface ProcessInfo {
   id: string
   title: string
-  url: string
-  favicon: string
+  executablePath: string
+  windowHandle: number
   memoryUsage: number
-  type: 'browser-tab' | 'system' | 'background'
+  type: 'application' | 'system'
   timestamp: number
-  isActive: boolean
+  icon: string
 }
 
 export type ViewMode = 'flip3d' | 'stage' | 'list'

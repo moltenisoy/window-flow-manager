@@ -58,7 +58,7 @@ export function AppDock({ processes, selectedIndex, onSelect, position }: AppDoc
               onMouseLeave={() => setHoveredIndex(null)}
               onClick={() => handleClick(index)}
             >
-              <div className="text-2xl">{process.favicon}</div>
+              <div className="text-2xl">{process.icon}</div>
               
               {isSelected && (
                 <motion.div

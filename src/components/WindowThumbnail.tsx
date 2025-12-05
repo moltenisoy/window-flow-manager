@@ -28,8 +28,8 @@ export function WindowThumbnail({
   showMemory = false,
   uniformAspectRatio = true
 }: WindowThumbnailProps) {
-  const generateThumbnailPattern = (url: string) => {
-    const hash = url.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
+  const generateThumbnailPattern = (title: string) => {
+    const hash = title.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
     const hue = hash % 360
     const saturation = 40 + (hash % 30)
     const lightness = 20 + (hash % 15)
@@ -66,12 +66,12 @@ export function WindowThumbnail({
             "relative overflow-hidden",
             uniformAspectRatio ? "aspect-video" : "min-h-[120px]"
           )} 
-          style={generateThumbnailPattern(process.url)}
+          style={generateThumbnailPattern(process.title)}
         >
           <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
           
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-4xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{process.favicon}</div>
+            <div className="text-4xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{process.icon}</div>
           </div>
 
           <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -131,7 +131,7 @@ export function WindowThumbnail({
             ? (featured ? "h-full" : "aspect-video")
             : (featured ? "h-full" : "min-h-[280px]")
         )} 
-        style={generateThumbnailPattern(process.url)}
+        style={generateThumbnailPattern(process.title)}
       >
         <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
         
@@ -152,7 +152,7 @@ export function WindowThumbnail({
               "drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]",
               featured ? "text-9xl" : "text-6xl"
             )}>
-              {process.favicon}
+              {process.icon}
             </div>
             <div className="space-y-2">
               <h3 className={cn(
@@ -162,10 +162,10 @@ export function WindowThumbnail({
                 {process.title}
               </h3>
               <p className={cn(
-                "text-white/80 font-mono line-clamp-1 drop-shadow",
+                "text-white/80 font-mono line-clamp-1 drop-shadow text-xs",
                 featured ? "text-base" : "text-sm"
               )}>
-                {new URL(process.url).hostname}
+                {process.executablePath}
               </p>
             </div>
           </div>
@@ -214,14 +214,6 @@ export function WindowThumbnail({
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground font-mono">
               {process.memoryUsage.toFixed(1)} MB
-            </span>
-            <span className={cn(
-              "px-2 py-0.5 rounded-full font-medium",
-              process.isActive 
-                ? "bg-accent/20 text-accent" 
-                : "bg-muted/50 text-muted-foreground"
-            )}>
-              {process.isActive ? 'Active' : 'Background'}
             </span>
           </div>
         </div>

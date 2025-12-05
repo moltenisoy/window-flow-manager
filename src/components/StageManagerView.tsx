@@ -92,7 +92,7 @@ export function StageManagerView({
               <div className="h-full flex flex-col gap-4">
                 <div className="text-center">
                   <h2 className="text-2xl font-bold mb-1">{featuredProcess.title}</h2>
-                  <p className="text-sm text-muted-foreground">{featuredProcess.url}</p>
+                  <p className="text-sm text-muted-foreground">{featuredProcess.executablePath}</p>
                 </div>
                 
                 <div className="flex-1 flex items-center justify-center">
@@ -109,36 +109,17 @@ export function StageManagerView({
 
                 <div className="flex justify-center gap-6 text-sm font-mono">
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">Memory:</span>
+                    <span className="text-muted-foreground">Memoria:</span>
                     <span className="text-accent font-semibold">{featuredProcess.memoryUsage.toFixed(1)} MB</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">Type:</span>
+                    <span className="text-muted-foreground">Tipo:</span>
                     <span className="text-foreground font-semibold">{featuredProcess.type}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground">Status:</span>
-                    <span className={`font-semibold ${featuredProcess.isActive ? 'text-accent' : 'text-muted-foreground'}`}>
-                      {featuredProcess.isActive ? 'Active' : 'Background'}
-                    </span>
                   </div>
                 </div>
               </div>
             </motion.div>
-          ) : (
-            <motion.div
-              key="no-selection"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="h-full flex items-center justify-center"
-            >
-              <div className="text-center space-y-3">
-                <h3 className="text-3xl font-bold text-muted-foreground">No Window Selected</h3>
-                <p className="text-muted-foreground">Click on a thumbnail to bring it to the foreground</p>
-              </div>
-            </motion.div>
-          )}
+          ) : null}
         </AnimatePresence>
       </motion.div>
     </div>

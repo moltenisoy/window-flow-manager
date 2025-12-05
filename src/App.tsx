@@ -105,16 +105,12 @@ function App() {
         }
       } else if (e.key === 'Enter') {
         e.preventDefault()
-        if (filteredProcesses[selectedIndex]) {
-          toast.success(`Focused: ${filteredProcesses[selectedIndex].title}`)
-        }
       } else if (e.key === 'v' && e.ctrlKey) {
         e.preventDefault()
         const views: ViewMode[] = ['flip3d', 'stage', 'list']
         const currentIdx = views.indexOf(currentView)
         const nextView = views[(currentIdx + 1) % views.length]
         setCurrentView(nextView)
-        toast.info(`View: ${nextView === 'flip3d' ? 'Carousel 3D' : nextView === 'stage' ? 'Stage Manager' : 'List'}`)
       }
     }
 
@@ -217,7 +213,6 @@ function App() {
     if (currentView === 'stage') {
       setStageSelectedIndex(index)
     }
-    toast.success(`Focused: ${filteredProcesses[index].title}`)
   }
 
   const handleMouseDown = (e: React.MouseEvent, process: ProcessInfo, index: number) => {
@@ -308,11 +303,7 @@ function App() {
 
   if (filteredProcesses.length === 0) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center pointer-events-auto">
-        <div className="glass-effect p-8 rounded-2xl border-2 border-accent/30 text-center">
-          <h2 className="text-2xl font-bold mb-2">No Processes Found</h2>
-          <p className="text-muted-foreground">Waiting for processes to appear...</p>
-        </div>
+      <div className="fixed inset-0 pointer-events-none">
         <Toaster position="top-right" theme="dark" />
       </div>
     )

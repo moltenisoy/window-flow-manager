@@ -47,10 +47,10 @@ export function CentralView({ process, onKill, blurStrength }: CentralViewProps)
           >
             <div className="p-6 border-b border-border/50 flex items-center justify-between">
               <div className="flex items-center gap-4 flex-1 min-w-0">
-                <div className="text-5xl flex-shrink-0">{process.favicon}</div>
+                <div className="text-5xl flex-shrink-0">{process.icon}</div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-2xl font-bold mb-1 truncate">{process.title}</h2>
-                  <p className="text-sm text-muted-foreground truncate">{process.url}</p>
+                  <p className="text-sm text-muted-foreground truncate">{process.executablePath}</p>
                 </div>
               </div>
 
@@ -63,16 +63,14 @@ export function CentralView({ process, onKill, blurStrength }: CentralViewProps)
                 >
                   <ArrowsOut size={20} />
                 </Button>
-                {process.id !== 'current-app' && (
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    onClick={() => onKill(process.id)}
-                    className="hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <X size={20} />
-                  </Button>
-                )}
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => onKill(process.id)}
+                  className="hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <X size={20} />
+                </Button>
               </div>
             </div>
 
@@ -96,40 +94,27 @@ export function CentralView({ process, onKill, blurStrength }: CentralViewProps)
                   ease: "easeInOut"
                 }}
               >
-                <div className="text-9xl mb-6">{process.favicon}</div>
+                <div className="text-9xl mb-6">{process.icon}</div>
                 <div className="space-y-3 px-8">
                   <div className="flex items-center justify-center gap-6 text-base font-mono">
-                    <span className="text-muted-foreground">Process ID:</span>
-                    <span className="text-accent font-semibold">{process.id}</span>
+                    <span className="text-muted-foreground">Handle:</span>
+                    <span className="text-accent font-semibold">{process.windowHandle}</span>
                   </div>
                   <div className="flex items-center justify-center gap-6 text-base font-mono">
-                    <span className="text-muted-foreground">Memory Usage:</span>
+                    <span className="text-muted-foreground">Memoria:</span>
                     <span className="text-accent font-semibold">{process.memoryUsage.toFixed(2)} MB</span>
                   </div>
                   <div className="flex items-center justify-center gap-6 text-base font-mono">
-                    <span className="text-muted-foreground">Type:</span>
+                    <span className="text-muted-foreground">Tipo:</span>
                     <Badge 
                       variant="secondary" 
                       className={cn(
                         "text-sm font-mono",
                         process.type === 'system' && 'bg-destructive/20 text-destructive',
-                        process.type === 'background' && 'bg-muted',
-                        process.type === 'browser-tab' && 'bg-accent/20 text-accent'
+                        process.type === 'application' && 'bg-accent/20 text-accent'
                       )}
                     >
                       {process.type}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center justify-center gap-6 text-base font-mono">
-                    <span className="text-muted-foreground">Status:</span>
-                    <Badge 
-                      variant="secondary" 
-                      className={cn(
-                        "text-sm font-mono",
-                        process.isActive ? "bg-accent/30 text-accent" : "bg-muted"
-                      )}
-                    >
-                      {process.isActive ? 'Active' : 'Background'}
                     </Badge>
                   </div>
                 </div>
@@ -144,11 +129,11 @@ export function CentralView({ process, onKill, blurStrength }: CentralViewProps)
               }}
             >
               <div className="text-xs text-muted-foreground font-mono">
-                Last active: {new Date(process.timestamp).toLocaleTimeString()}
+                Iniciado: {new Date(process.timestamp).toLocaleTimeString()}
               </div>
               <div className="flex items-center gap-2">
                 <Badge variant="outline" className="text-xs font-mono">
-                  PID: {process.id.slice(0, 8)}
+                  ID: {process.id.slice(0, 12)}
                 </Badge>
               </div>
             </div>

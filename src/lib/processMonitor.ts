@@ -17,60 +17,33 @@ export class ProcessMonitor {
   }
 
   private initializeProcesses() {
-    this.processes = [
-      {
-        id: 'current-app',
-        title: 'Process Manager - Flip 3D & Stage Manager',
-        url: window.location.href,
-        favicon: '⚡',
-        memoryUsage: Math.random() * 100 + 50,
-        type: 'browser-tab',
-        timestamp: Date.now(),
-        isActive: true
-      }
+    const windowsApps = [
+      { title: 'Google Chrome', icon: '🌐', path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' },
+      { title: 'Calculadora', icon: '🔢', path: 'C:\\Windows\\System32\\calc.exe' },
+      { title: 'Bloc de notas', icon: '📝', path: 'C:\\Windows\\System32\\notepad.exe' },
+      { title: 'Paint', icon: '🎨', path: 'C:\\Windows\\System32\\mspaint.exe' },
+      { title: 'Microsoft Edge', icon: '🌊', path: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' },
+      { title: 'Explorador de archivos', icon: '📁', path: 'C:\\Windows\\explorer.exe' },
+      { title: 'Visual Studio Code', icon: '💻', path: 'C:\\Users\\User\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe' },
+      { title: 'Spotify', icon: '🎵', path: 'C:\\Users\\User\\AppData\\Roaming\\Spotify\\Spotify.exe' }
     ]
 
-    if (typeof window !== 'undefined') {
-      this.addBrowserContextProcesses()
-    }
-  }
-
-  private addBrowserContextProcesses() {
-    const commonSites = [
-      { title: 'GitHub', url: 'https://github.com', favicon: '🐙' },
-      { title: 'Stack Overflow', url: 'https://stackoverflow.com', favicon: '📚' },
-      { title: 'VS Code Web', url: 'https://vscode.dev', favicon: '💻' },
-      { title: 'MDN Web Docs', url: 'https://developer.mozilla.org', favicon: '📖' },
-      { title: 'TypeScript Docs', url: 'https://www.typescriptlang.org', favicon: '🔷' }
-    ]
-
-    const randomCount = Math.floor(Math.random() * 4) + 2
-    const selectedSites = commonSites
+    const randomCount = Math.floor(Math.random() * 4) + 3
+    const selectedApps = windowsApps
       .sort(() => Math.random() - 0.5)
       .slice(0, randomCount)
 
-    selectedSites.forEach((site, index) => {
+    selectedApps.forEach((app, index) => {
       this.processes.push({
-        id: `browser-tab-${index}`,
-        title: site.title,
-        url: site.url,
-        favicon: site.favicon,
-        memoryUsage: Math.random() * 150 + 30,
-        type: 'browser-tab',
-        timestamp: Date.now() - (index * 10000),
-        isActive: false
+        id: `proc-${Date.now()}-${index}`,
+        title: app.title,
+        executablePath: app.path,
+        windowHandle: Math.floor(Math.random() * 90000) + 10000,
+        icon: app.icon,
+        memoryUsage: Math.random() * 300 + 50,
+        type: 'application',
+        timestamp: Date.now() - (index * 15000)
       })
-    })
-
-    this.processes.push({
-      id: 'system-background',
-      title: 'System Background Process',
-      url: 'system://background',
-      favicon: '⚙️',
-      memoryUsage: Math.random() * 50 + 20,
-      type: 'system',
-      timestamp: Date.now() - 60000,
-      isActive: false
     })
   }
 
@@ -92,20 +65,27 @@ export class ProcessMonitor {
   refreshProcesses() {
     this.processes = this.processes.map(proc => ({
       ...proc,
-      memoryUsage: proc.memoryUsage + (Math.random() - 0.5) * 5,
-      isActive: proc.id === 'current-app' ? true : Math.random() > 0.7
+      memoryUsage: Math.max(50, proc.memoryUsage + (Math.random() - 0.5) * 10)
     }))
 
-    if (Math.random() > 0.8 && this.processes.length < 12) {
+    if (Math.random() > 0.85 && this.processes.length < 10) {
+      const newApps = [
+        { title: 'Mozilla Firefox', icon: '🦊', path: 'C:\\Program Files\\Mozilla Firefox\\firefox.exe' },
+        { title: 'Discord', icon: '💬', path: 'C:\\Users\\User\\AppData\\Local\\Discord\\app.exe' },
+        { title: 'Photoshop', icon: '🖼️', path: 'C:\\Program Files\\Adobe\\Adobe Photoshop\\Photoshop.exe' }
+      ]
+      
+      const randomApp = newApps[Math.floor(Math.random() * newApps.length)]
+      
       const newProcess: ProcessInfo = {
         id: `proc-${Date.now()}`,
-        title: `New Tab ${this.processes.length}`,
-        url: `https://example.com/${Math.random().toString(36).substr(2, 9)}`,
-        favicon: '🌐',
-        memoryUsage: Math.random() * 100 + 40,
-        type: 'browser-tab',
-        timestamp: Date.now(),
-        isActive: false
+        title: randomApp.title,
+        executablePath: randomApp.path,
+        windowHandle: Math.floor(Math.random() * 90000) + 10000,
+        icon: randomApp.icon,
+        memoryUsage: Math.random() * 200 + 80,
+        type: 'application',
+        timestamp: Date.now()
       }
       this.processes.push(newProcess)
     }
@@ -115,7 +95,7 @@ export class ProcessMonitor {
 
   killProcess(id: string) {
     const index = this.processes.findIndex(p => p.id === id)
-    if (index > -1 && this.processes[index].id !== 'current-app') {
+    if (index > -1) {
       this.processes.splice(index, 1)
       this.notifyListeners()
     }
@@ -123,11 +103,9 @@ export class ProcessMonitor {
 
   getSystemStats() {
     const totalMemory = this.processes.reduce((sum, proc) => sum + proc.memoryUsage, 0)
-    const activeCount = this.processes.filter(p => p.isActive).length
 
     return {
       totalProcesses: this.processes.length,
-      activeProcesses: activeCount,
       totalMemory: totalMemory.toFixed(1),
       averageMemory: (totalMemory / this.processes.length).toFixed(1),
       uptime: Math.floor((Date.now() - Math.min(...this.processes.map(p => p.timestamp))) / 1000)

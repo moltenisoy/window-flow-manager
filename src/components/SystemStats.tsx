@@ -29,7 +29,6 @@ export function SystemStats({ processes }: SystemStatsProps) {
   }
 
   const totalProcesses = processes.length
-  const activeProcesses = processes.filter(p => p.isActive).length
   const totalMemory = processes.reduce((sum, p) => sum + p.memoryUsage, 0).toFixed(1)
   const averageMemory = (parseFloat(totalMemory) / totalProcesses).toFixed(1)
 
@@ -38,7 +37,7 @@ export function SystemStats({ processes }: SystemStatsProps) {
       <div className="glass-effect px-4 py-3 rounded-xl border border-border/50 shadow-lg">
         <div className="flex items-center gap-4 text-sm font-mono">
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Processes:</span>
+            <span className="text-muted-foreground">Procesos:</span>
             <Badge variant="secondary" className="bg-primary/30 text-accent font-semibold">
               {totalProcesses}
             </Badge>
@@ -47,30 +46,21 @@ export function SystemStats({ processes }: SystemStatsProps) {
           <Separator orientation="vertical" className="h-4" />
           
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Active:</span>
-            <Badge variant="secondary" className="bg-accent/20 text-accent font-semibold">
-              {activeProcesses}
-            </Badge>
-          </div>
-          
-          <Separator orientation="vertical" className="h-4" />
-          
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Total Memory:</span>
+            <span className="text-muted-foreground">Memoria Total:</span>
             <span className="text-foreground font-semibold">{totalMemory} MB</span>
           </div>
           
           <Separator orientation="vertical" className="h-4" />
           
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Avg Memory:</span>
+            <span className="text-muted-foreground">Memoria Promedio:</span>
             <span className="text-foreground font-semibold">{averageMemory} MB</span>
           </div>
           
           <Separator orientation="vertical" className="h-4" />
           
           <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">Uptime:</span>
+            <span className="text-muted-foreground">Tiempo:</span>
             <span className="text-foreground font-semibold">{formatUptime(uptime)}</span>
           </div>
         </div>

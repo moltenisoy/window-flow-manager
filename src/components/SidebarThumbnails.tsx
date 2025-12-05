@@ -74,7 +74,7 @@ export function SidebarThumbnails({
                   size === 'large' && "text-3xl",
                   size === 'xlarge' && "text-4xl"
                 )}>
-                  {process.favicon}
+                  {process.icon}
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className={cn(
