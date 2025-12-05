@@ -42,10 +42,10 @@ function App() {
   const dragMode = useRef<'move' | 'resize' | null>(null)
   const longPressTimer = useRef<NodeJS.Timeout | null>(null)
 
-  const activeSettings = settings || defaultSettings
+  const activeSettings = { ...defaultSettings, ...settings }
 
   const filteredProcesses = allProcesses.filter(
-    process => !activeSettings.processBlacklist.includes(process.title.toLowerCase())
+    process => !(activeSettings.processBlacklist || []).includes(process.title.toLowerCase())
   )
 
   useEffect(() => {
