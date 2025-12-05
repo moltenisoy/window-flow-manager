@@ -1,14 +1,14 @@
 # Planning Guide
 
-A transparent, overlay-based window manager that displays only floating thumbnails with actual window screenshots over a completely transparent background - no interface, no controls, just the window previews floating in space like the real Flip 3D and Stage Manager experiences.
+A web-based window manager that displays live previews of actual web content in thumbnail windows. Each "window" shows real, interactive web content (URLs, apps, documents) that can be navigated and managed through an immersive 3D interface.
 
 **Experience Qualities**:
-1. **Transparent** - Completely invisible background allowing the desktop/screen behind to show through, creating true overlay experience
-2. **Minimalist** - Only floating window thumbnails with actual screenshots visible, no UI chrome, headers, or controls
-3. **Immersive** - Feels like actual OS-level window management with thumbnails showing real window content
+1. **Live** - Thumbnails show actual, real-time web content rendered in iframes or canvas, not symbolic representations
+2. **Interactive** - Windows contain functional web pages that can be interacted with and display their real content
+3. **Immersive** - 3D carousel and stage manager views with actual content previews, creating a true window management experience
 
 **Complexity Level**: Complex Application (advanced functionality, likely with multiple views)
-This requires multiple view modes (Flip 3D carousel, Stage Manager grid, list view), real-time process monitoring, keyboard shortcut handling, 3D transformations, and persistent user preferences across sessions.
+This requires live web content rendering, multiple view modes (Flip 3D carousel, Stage Manager grid, list view), real-time content updates, keyboard shortcut handling, 3D transformations, and persistent user preferences across sessions.
 
 ## Essential Features
 
@@ -55,11 +55,11 @@ This requires multiple view modes (Flip 3D carousel, Stage Manager grid, list vi
 - **Success criteria**: Smooth real-time updates, performance maintained with blur enabled, all text remains readable at all blur levels
 
 ### Real Process Monitoring
-- **Functionality**: Display actual browser tabs, their URLs, memory usage estimates, and refresh with live data
-- **Purpose**: Provides genuine system insight rather than fake placeholder data
-- **Trigger**: App loads and continuously polls for updates
-- **Progression**: App initializes → Fetches browser tab data → Displays in selected view mode → Polls every 2 seconds for updates → Reflects changes in real-time
-- **Success criteria**: Shows real tab titles and URLs, updates when tabs open/close, displays favicon when available
+- **Functionality**: Display real web applications and URLs with live rendering of their actual content in thumbnails
+- **Purpose**: Provides genuine visual feedback of what each window contains, not just symbolic representations
+- **Trigger**: App loads and continuously displays live content
+- **Progression**: App initializes → Creates window instances with URLs → Renders actual content in thumbnails using WindowContent component → Scales down for thumbnail view → Updates in real-time
+- **Success criteria**: Shows real application content, thumbnails accurately represent what's in each window, multiple app types supported (calculator, weather, music player, notes, tasks, web URLs)
 
 ### Keyboard Shortcuts
 - **Functionality**: Support Alt+Tab (or Ctrl+Tab for web), arrow keys for navigation, mouse wheel scrolling, Enter to select, Escape to close

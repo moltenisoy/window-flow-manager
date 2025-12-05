@@ -39,7 +39,7 @@ export function ProcessCard({ process, selected, onClick, onKill, style }: Proce
               <div className="text-3xl flex-shrink-0">{process.icon}</div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-sm truncate">{process.title}</h3>
-                <p className="text-xs text-muted-foreground truncate">{process.executablePath}</p>
+                <p className="text-xs text-muted-foreground truncate">{process.url}</p>
               </div>
             </div>
             
@@ -63,7 +63,7 @@ export function ProcessCard({ process, selected, onClick, onKill, style }: Proce
               <Badge 
                 variant="secondary" 
                 className={`text-xs font-mono ${
-                  process.type === 'system' ? 'bg-destructive/20 text-destructive' : 
+                  process.type === 'web' ? 'bg-blue-500/20 text-blue-400' : 
                   'bg-accent/20 text-accent'
                 }`}
               >

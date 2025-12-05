@@ -92,7 +92,7 @@ export function StageManagerView({
               <div className="h-full flex flex-col gap-4">
                 <div className="text-center">
                   <h2 className="text-2xl font-bold mb-1">{featuredProcess.title}</h2>
-                  <p className="text-sm text-muted-foreground">{featuredProcess.executablePath}</p>
+                  <p className="text-sm text-muted-foreground">{featuredProcess.url}</p>
                 </div>
                 
                 <div className="flex-1 flex items-center justify-center">

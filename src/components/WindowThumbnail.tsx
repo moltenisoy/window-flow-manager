@@ -2,6 +2,7 @@ import { ProcessInfo } from '@/lib/types'
 import { X } from '@phosphor-icons/react'
 import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import { WindowContent } from './WindowContent'
 
 interface WindowThumbnailProps {
   process: ProcessInfo
@@ -28,20 +29,6 @@ export function WindowThumbnail({
   showMemory = false,
   uniformAspectRatio = true
 }: WindowThumbnailProps) {
-  const generateThumbnailPattern = (title: string) => {
-    const hash = title.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0)
-    const hue = hash % 360
-    const saturation = 40 + (hash % 30)
-    const lightness = 20 + (hash % 15)
-    
-    return {
-      background: `linear-gradient(135deg, 
-        oklch(${lightness / 100} ${saturation / 100} ${hue}) 0%,
-        oklch(${(lightness + 10) / 100} ${(saturation + 10) / 100} ${(hue + 30) % 360}) 50%,
-        oklch(${(lightness + 5) / 100} ${saturation / 100} ${(hue + 60) % 360}) 100%
-      )`
-    }
-  }
 
   if (compact) {
     return (
@@ -66,15 +53,12 @@ export function WindowThumbnail({
             "relative overflow-hidden",
             uniformAspectRatio ? "aspect-video" : "min-h-[120px]"
           )} 
-          style={generateThumbnailPattern(process.title)}
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
-          
-          <div className="absolute inset-0 flex items-center justify-center">
-            <div className="text-4xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{process.icon}</div>
+          <div className="w-full h-full scale-[0.35] origin-top-left">
+            <WindowContent process={process} scale={0.35} />
           </div>
 
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
         </div>
 
         <button
@@ -130,48 +114,16 @@ export function WindowThumbnail({
           uniformAspectRatio 
             ? (featured ? "h-full" : "aspect-video")
             : (featured ? "h-full" : "min-h-[280px]")
-        )} 
-        style={generateThumbnailPattern(process.title)}
+        )}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-black/40 via-transparent to-black/60" />
-        
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-4 border-2 border-white/40 rounded-lg" />
-          <div className="absolute top-8 left-8 right-8 h-2 bg-white/30 rounded" />
-          <div className="absolute top-14 left-8 right-16 h-2 bg-white/20 rounded" />
-          <div className="absolute top-20 left-8 right-12 h-2 bg-white/20 rounded" />
-          <div className="absolute bottom-8 left-8 right-8 h-16 bg-white/20 rounded" />
+        <div className={cn(
+          "w-full h-full origin-top-left",
+          featured ? "scale-100" : "scale-[0.5]"
+        )}>
+          <WindowContent process={process} scale={featured ? 1 : 0.5} />
         </div>
 
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className={cn(
-            "text-center space-y-4 p-6 bg-black/30 backdrop-blur-sm rounded-lg",
-            featured && "p-12"
-          )}>
-            <div className={cn(
-              "drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]",
-              featured ? "text-9xl" : "text-6xl"
-            )}>
-              {process.icon}
-            </div>
-            <div className="space-y-2">
-              <h3 className={cn(
-                "font-semibold text-white drop-shadow-lg line-clamp-2",
-                featured ? "text-3xl" : "text-xl"
-              )}>
-                {process.title}
-              </h3>
-              <p className={cn(
-                "text-white/80 font-mono line-clamp-1 drop-shadow text-xs",
-                featured ? "text-base" : "text-sm"
-              )}>
-                {process.executablePath}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+        <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
         
         <div 
           className="absolute top-0 left-0 right-0 h-8 bg-card/90 backdrop-blur-sm border-b border-border/30 

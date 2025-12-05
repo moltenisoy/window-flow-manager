@@ -17,19 +17,68 @@ export class ProcessMonitor {
   }
 
   private initializeProcesses() {
-    const windowsApps = [
-      { title: 'Google Chrome', icon: '🌐', path: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' },
-      { title: 'Calculadora', icon: '🔢', path: 'C:\\Windows\\System32\\calc.exe' },
-      { title: 'Bloc de notas', icon: '📝', path: 'C:\\Windows\\System32\\notepad.exe' },
-      { title: 'Paint', icon: '🎨', path: 'C:\\Windows\\System32\\mspaint.exe' },
-      { title: 'Microsoft Edge', icon: '🌊', path: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe' },
-      { title: 'Explorador de archivos', icon: '📁', path: 'C:\\Windows\\explorer.exe' },
-      { title: 'Visual Studio Code', icon: '💻', path: 'C:\\Users\\User\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe' },
-      { title: 'Spotify', icon: '🎵', path: 'C:\\Users\\User\\AppData\\Roaming\\Spotify\\Spotify.exe' }
+    const webWindows = [
+      { 
+        title: 'GitHub', 
+        icon: '🐙', 
+        url: 'https://github.com',
+        type: 'web' as const,
+        color: '#24292e'
+      },
+      { 
+        title: 'Calculator', 
+        icon: '🔢', 
+        url: 'calculator',
+        type: 'app' as const,
+        color: '#2196F3'
+      },
+      { 
+        title: 'Notes', 
+        icon: '📝', 
+        url: 'notes',
+        type: 'app' as const,
+        color: '#FFC107',
+        content: 'Welcome to Notes!\n\nThis is a simple note-taking application.'
+      },
+      { 
+        title: 'Weather', 
+        icon: '🌤️', 
+        url: 'weather',
+        type: 'app' as const,
+        color: '#03A9F4'
+      },
+      { 
+        title: 'YouTube', 
+        icon: '📺', 
+        url: 'https://www.youtube.com',
+        type: 'web' as const,
+        color: '#FF0000'
+      },
+      { 
+        title: 'Tasks', 
+        icon: '✅', 
+        url: 'tasks',
+        type: 'app' as const,
+        color: '#4CAF50'
+      },
+      { 
+        title: 'Music Player', 
+        icon: '🎵', 
+        url: 'music',
+        type: 'app' as const,
+        color: '#9C27B0'
+      },
+      { 
+        title: 'Wikipedia', 
+        icon: '📚', 
+        url: 'https://wikipedia.org',
+        type: 'web' as const,
+        color: '#000000'
+      }
     ]
 
-    const randomCount = Math.floor(Math.random() * 4) + 3
-    const selectedApps = windowsApps
+    const randomCount = Math.floor(Math.random() * 3) + 4
+    const selectedApps = webWindows
       .sort(() => Math.random() - 0.5)
       .slice(0, randomCount)
 
@@ -37,12 +86,13 @@ export class ProcessMonitor {
       this.processes.push({
         id: `proc-${Date.now()}-${index}`,
         title: app.title,
-        executablePath: app.path,
-        windowHandle: Math.floor(Math.random() * 90000) + 10000,
+        url: app.url,
         icon: app.icon,
-        memoryUsage: Math.random() * 300 + 50,
-        type: 'application',
-        timestamp: Date.now() - (index * 15000)
+        memoryUsage: Math.random() * 150 + 30,
+        type: app.type,
+        timestamp: Date.now() - (index * 15000),
+        content: app.content,
+        color: app.color
       })
     })
   }
@@ -70,9 +120,9 @@ export class ProcessMonitor {
 
     if (Math.random() > 0.85 && this.processes.length < 10) {
       const newApps = [
-        { title: 'Mozilla Firefox', icon: '🦊', path: 'C:\\Program Files\\Mozilla Firefox\\firefox.exe' },
-        { title: 'Discord', icon: '💬', path: 'C:\\Users\\User\\AppData\\Local\\Discord\\app.exe' },
-        { title: 'Photoshop', icon: '🖼️', path: 'C:\\Program Files\\Adobe\\Adobe Photoshop\\Photoshop.exe' }
+        { title: 'Twitter', icon: '🐦', url: 'https://twitter.com', type: 'web' as const, color: '#1DA1F2' },
+        { title: 'Chat', icon: '💬', url: 'chat', type: 'app' as const, color: '#7289DA' },
+        { title: 'Gallery', icon: '🖼️', url: 'gallery', type: 'app' as const, color: '#E91E63' }
       ]
       
       const randomApp = newApps[Math.floor(Math.random() * newApps.length)]
@@ -80,12 +130,12 @@ export class ProcessMonitor {
       const newProcess: ProcessInfo = {
         id: `proc-${Date.now()}`,
         title: randomApp.title,
-        executablePath: randomApp.path,
-        windowHandle: Math.floor(Math.random() * 90000) + 10000,
+        url: randomApp.url,
         icon: randomApp.icon,
-        memoryUsage: Math.random() * 200 + 80,
-        type: 'application',
-        timestamp: Date.now()
+        memoryUsage: Math.random() * 100 + 40,
+        type: randomApp.type,
+        timestamp: Date.now(),
+        color: randomApp.color
       }
       this.processes.push(newProcess)
     }

@@ -50,7 +50,7 @@ export function CentralView({ process, onKill, blurStrength }: CentralViewProps)
                 <div className="text-5xl flex-shrink-0">{process.icon}</div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-2xl font-bold mb-1 truncate">{process.title}</h2>
-                  <p className="text-sm text-muted-foreground truncate">{process.executablePath}</p>
+                  <p className="text-sm text-muted-foreground truncate">{process.url}</p>
                 </div>
               </div>
 
@@ -97,8 +97,8 @@ export function CentralView({ process, onKill, blurStrength }: CentralViewProps)
                 <div className="text-9xl mb-6">{process.icon}</div>
                 <div className="space-y-3 px-8">
                   <div className="flex items-center justify-center gap-6 text-base font-mono">
-                    <span className="text-muted-foreground">Handle:</span>
-                    <span className="text-accent font-semibold">{process.windowHandle}</span>
+                    <span className="text-muted-foreground">URL:</span>
+                    <span className="text-accent font-semibold">{process.url}</span>
                   </div>
                   <div className="flex items-center justify-center gap-6 text-base font-mono">
                     <span className="text-muted-foreground">Memoria:</span>
@@ -110,8 +110,8 @@ export function CentralView({ process, onKill, blurStrength }: CentralViewProps)
                       variant="secondary" 
                       className={cn(
                         "text-sm font-mono",
-                        process.type === 'system' && 'bg-destructive/20 text-destructive',
-                        process.type === 'application' && 'bg-accent/20 text-accent'
+                        process.type === 'web' && 'bg-blue-500/20 text-blue-400',
+                        process.type === 'app' && 'bg-accent/20 text-accent'
                       )}
                     >
                       {process.type}
