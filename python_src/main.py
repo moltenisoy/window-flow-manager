@@ -25,6 +25,7 @@ Keyboard shortcuts:
 import tkinter as tk
 import sys
 import os
+from typing import List
 
 # Add current directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -190,10 +191,10 @@ class WindowFlowManager:
         
         # Initialize state
         self.selected_index = 0
-        self.processes: list[ProcessInfo] = []
+        self.processes: List[ProcessInfo] = []
         self.current_view = ViewMode.FLIP3D
         self.settings = AppSettings()
-        self.cards: list[ProcessCard] = []
+        self.cards: List[ProcessCard] = []
         
         # Initialize process monitor
         self.monitor = get_process_monitor()
@@ -331,7 +332,7 @@ class WindowFlowManager:
         self.monitor.stop_auto_refresh()
         self.root.destroy()
     
-    def _on_processes_updated(self, processes: list[ProcessInfo]):
+    def _on_processes_updated(self, processes: List[ProcessInfo]):
         """Callback when processes are updated."""
         self.processes = processes
         # Ensure selected index is valid
@@ -347,9 +348,9 @@ class WindowFlowManager:
         self._redraw()
     
     def _schedule_ui_refresh(self):
-        """Schedule periodic UI refresh."""
+        """Schedule periodic UI refresh for responsive interactions."""
         self._redraw()
-        self.root.after(100, self._schedule_ui_refresh)  # 10 FPS for smooth animations
+        self.root.after(500, self._schedule_ui_refresh)  # 2 FPS refresh for UI responsiveness
     
     def _redraw(self):
         """Redraw the entire UI."""
