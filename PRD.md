@@ -1,11 +1,11 @@
 # Planning Guide
 
-A sophisticated window management and process monitoring dashboard that brings the visual elegance of Flip 3D and Stage Manager to the web, displaying real browser processes, tabs, and system information with smooth 3D transitions and intuitive controls.
+A transparent, overlay-based window manager that displays only floating thumbnails with actual window screenshots over a completely transparent background - no interface, no controls, just the window previews floating in space like the real Flip 3D and Stage Manager experiences.
 
 **Experience Qualities**:
-1. **Fluid** - Smooth 3D transitions and animations that feel responsive and natural, making window switching feel effortless
-2. **Informative** - Clear visual hierarchy showing process details, memory usage, and system statistics at a glance
-3. **Powerful** - Quick keyboard shortcuts and intuitive controls that make managing multiple windows feel seamless
+1. **Transparent** - Completely invisible background allowing the desktop/screen behind to show through, creating true overlay experience
+2. **Minimalist** - Only floating window thumbnails with actual screenshots visible, no UI chrome, headers, or controls
+3. **Immersive** - Feels like actual OS-level window management with thumbnails showing real window content
 
 **Complexity Level**: Complex Application (advanced functionality, likely with multiple views)
 This requires multiple view modes (Flip 3D carousel, Stage Manager grid, list view), real-time process monitoring, keyboard shortcut handling, 3D transformations, and persistent user preferences across sessions.
