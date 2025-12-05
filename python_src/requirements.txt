@@ -1,0 +1,3 @@
+# Python Window Flow Manager Dependencies
+psutil>=5.9.0
+Pillow>=10.2.0
