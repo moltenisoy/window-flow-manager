@@ -12,6 +12,20 @@ This requires multiple view modes (Flip 3D carousel, Stage Manager grid, list vi
 
 ## Essential Features
 
+### Configurable Sidebar with Live Thumbnails
+- **Functionality**: Display process thumbnails in a configurable sidebar (left or right) with live preview cards that show process details, memory usage, and status
+- **Purpose**: Provides quick access to all running processes without leaving the main view
+- **Trigger**: Always visible (toggleable), user clicks thumbnails to switch processes
+- **Progression**: User hovers over thumbnail → Thumbnail scales up → User double-clicks → Enlarged preview appears → Shows full process details → Single click selects process in main view
+- **Success criteria**: Smooth thumbnail animations, instant selection feedback, readable text at all sizes, live updates reflect process changes
+
+### Central Active Window Area
+- **Functionality**: Large central area displaying the currently selected process with full details, memory stats, and controls
+- **Purpose**: Provides focused view of the active window with all relevant information and actions
+- **Trigger**: Automatically displays selected process from sidebar or view mode
+- **Progression**: User selects process → Central view transitions with 3D rotation effect → Process details appear → User can expand to fullscreen → Can terminate or interact with process
+- **Success criteria**: Smooth 3D transition effects, clear information hierarchy, responsive controls, fullscreen mode works seamlessly
+
 ### 3D Flip View (Carousel Mode)
 - **Functionality**: Display processes/windows in a 3D carousel with perspective depth, allowing users to rotate through items
 - **Purpose**: Provides an immersive, visual way to browse and select from running processes
@@ -20,11 +34,25 @@ This requires multiple view modes (Flip 3D carousel, Stage Manager grid, list vi
 - **Success criteria**: Smooth 3D rotation with 60fps, visible process thumbnails, clear selection indicator
 
 ### Stage Manager Grid View
-- **Functionality**: Organize processes in a grid layout with larger thumbnails on the right and smaller ones stacked on the left
+- **Functionality**: When sidebar is enabled, shows central focused view; when disabled, shows traditional Stage Manager layout with thumbnails on side and featured window
 - **Purpose**: Mimics macOS Stage Manager for efficient spatial organization of multiple windows
 - **Trigger**: User clicks "Stage Manager" mode button
 - **Progression**: User activates mode → Processes arrange with featured item on right, others on left → User clicks any thumbnail → Selection slides to featured position → Smooth transition completes
 - **Success criteria**: Fluid animations between positions, clear visual hierarchy, responsive to clicks
+
+### Quick Launch Dock
+- **Functionality**: Dock-like bar at top or bottom with favorite app shortcuts, magnification effect on hover, tooltips showing app names
+- **Purpose**: Provides quick access to frequently used applications and websites
+- **Trigger**: Always visible (toggleable), user hovers to see magnification effect, clicks to launch
+- **Progression**: User hovers over app icon → Icon scales up with physics-based animation → Nearby icons slightly scale → User clicks → App launches in new tab → Toast notification confirms
+- **Success criteria**: Smooth magnification physics, instant launch response, configurable position (top/bottom), persistent app list
+
+### Semi-Transparent Backgrounds with Adjustable Blur
+- **Functionality**: All UI elements use glassmorphism with configurable backdrop blur strength (0-20px)
+- **Purpose**: Creates modern, sophisticated interface that feels premium and allows background visibility
+- **Trigger**: Applied globally, adjustable via settings slider
+- **Progression**: User opens settings → Adjusts blur slider → UI updates in real-time → All panels reflect new blur level → Setting persists across sessions
+- **Success criteria**: Smooth real-time updates, performance maintained with blur enabled, all text remains readable at all blur levels
 
 ### Real Process Monitoring
 - **Functionality**: Display actual browser tabs, their URLs, memory usage estimates, and refresh with live data
@@ -57,11 +85,16 @@ This requires multiple view modes (Flip 3D carousel, Stage Manager grid, list vi
 ## Edge Case Handling
 
 - **No Tabs Open**: Display a helpful empty state encouraging the user to open browser tabs to see real data
-- **Single Process**: Show minimal UI optimized for one item, hide navigation controls
-- **Performance Mode**: Automatically reduce animation complexity if frame rate drops below 30fps
-- **Long Process Names**: Truncate with ellipsis and show full name on hover
-- **Keyboard Focus Loss**: Restore focus to modal when user tabs back from external window
-- **Rapid View Switching**: Debounce view changes to prevent animation conflicts
+- **Single Process**: Show minimal UI optimized for one item, hide navigation controls, sidebar still shows single thumbnail
+- **Performance Mode**: Automatically reduce animation complexity and blur strength if frame rate drops below 30fps
+- **Long Process Names**: Truncate with ellipsis in thumbnails and show full name on hover tooltip or in enlarged view
+- **Keyboard Focus Loss**: Restore focus to main container when user tabs back from external window
+- **Rapid View Switching**: Debounce view changes to prevent animation conflicts and layout thrashing
+- **Sidebar Overflow**: ScrollArea automatically handles many processes, smooth scrolling with overflow indicators
+- **Dock Overflow**: Horizontal scroll or wrap to second row if too many apps are added
+- **Blur Performance**: Provide option to disable blur on lower-end devices, detect performance issues automatically
+- **Enlarged Thumbnail Positioning**: Automatically position enlarged previews to avoid viewport edges, flip to opposite side if needed
+- **Missing Favicons**: Fallback to emoji or first letter of process name when favicon unavailable
 
 ## Design Direction
 
@@ -94,43 +127,52 @@ Typography should feel modern, technical, and highly legible - combining geometr
 
 ## Animations
 
-Animations should emphasize depth, dimensionality, and fluidity. The Flip 3D carousel should rotate with realistic perspective and easing. Stage Manager transitions should feel like physical cards sliding and scaling into position. All interactions should have subtle micro-animations - buttons compress on press, cards lift on hover, selections pulse gently.
+Animations should emphasize depth, dimensionality, and fluidity. The Flip 3D carousel should rotate with realistic perspective and easing. Stage Manager transitions should feel like physical cards sliding and scaling into position. The dock should have a macOS-like magnification effect with physics-based spring animations. Sidebar thumbnails scale on hover and have smooth layout transitions. The central view transitions with 3D rotation effects. All interactions should have subtle micro-animations - buttons compress on press, cards lift on hover, selections pulse gently with accent glow.
 
 ## Component Selection
 
 - **Components**: 
-  - Dialog for settings modal with custom styling
+  - Dialog for settings modal with custom styling and ScrollArea for long content
   - Button for mode switchers and action triggers with hover states
   - Card for process/window thumbnails with shadow depth
   - Tabs for switching between Flip 3D, Stage Manager, and List views
   - Badge for process status indicators (active, background, system)
   - Separator for dividing header sections
   - Tooltip for showing full process names and keyboard shortcuts
-  - ScrollArea for process lists that overflow
-  - Switch for settings toggles (animations on/off, etc.)
+  - ScrollArea for process lists and sidebar that overflow
+  - Switch for settings toggles (sidebar visibility, dock visibility, stats, etc.)
+  - Slider for adjustable settings (blur strength, animation speed, thumbnail size)
   
 - **Customizations**: 
-  - Custom 3D carousel component using Three.js for Flip 3D view
-  - Custom Stage Manager layout with framer-motion for smooth position transitions
-  - Custom keyboard shortcut handler with visual overlay
-  - Glassmorphism effect on cards using backdrop-filter
+  - Custom SidebarThumbnails component with live previews, hover enlargement, and double-click to expand
+  - Custom CentralView component with 3D transition effects and fullscreen mode
+  - Custom AppDock component with magnification physics and dynamic icon scaling
+  - Custom 3D carousel component using framer-motion for Flip 3D view
+  - Custom Stage Manager layout with dual modes (with/without sidebar)
+  - Glassmorphism effect on all panels using backdrop-filter with configurable blur
   
 - **States**: 
   - Buttons: Default with subtle glow, hover with scale(1.05) and brightness increase, active with scale(0.95) and glow intensify, disabled with 50% opacity
   - Cards: Default with border, hover with lift (translateY(-4px)) and enhanced shadow, selected with cyan border and inner glow, dragging with increased scale and opacity
+  - Sidebar thumbnails: Default state, hover with scale(1.05), selected with accent ring, enlarged with floating overlay showing full details
+  - Dock icons: Default size, hover with scale(1.5) and Y-axis translation, adjacent icons scale based on distance (1 + 0.3 * (1 - distance/3))
   
 - **Icon Selection**: 
-  - Phosphor Icons: SquaresFour (grid view), Stack (stage manager), Cube (3D flip), Gear (settings), X (close), CaretLeft/Right (navigation), Play/Pause (process control)
+  - Phosphor Icons: SquaresFour (grid view), Stack (stage manager), Cube (3D flip), Gear (settings), X (close), CaretLeft/Right (navigation), Plus (add to dock), Eye/EyeSlash (toggle sidebar), ArrowsOut (fullscreen)
   
 - **Spacing**: 
   - Container padding: p-6 (24px)
-  - Card gaps: gap-4 (16px) for grid, gap-2 (8px) for list items
-  - Section spacing: mb-8 (32px) between major sections
+  - Card gaps: gap-4 (16px) for grid, gap-2 (8px) for list items, gap-3 (12px) for sidebar thumbnails
+  - Section spacing: mb-4 (16px) between major sections in constrained layouts
   - Button padding: px-4 py-2 (16px horizontal, 8px vertical)
+  - Sidebar width: w-64 (256px) fixed
+  - Dock height: Dynamic based on icon size with p-3 (12px) padding
   
 - **Mobile**: 
-  - Disable 3D Flip mode on mobile (performance), default to Stage Manager grid
+  - Disable 3D Flip mode on mobile (performance), default to List view
+  - Hide sidebar automatically on screens < 1024px
   - Stack header controls vertically on screens < 640px
-  - Reduce card sizes to fit 2 columns on mobile instead of 4
+  - Reduce thumbnail sizes to small on mobile
   - Use drawer component for settings instead of dialog on mobile
   - Increase touch targets to minimum 48px
+  - Dock icons reduce scale multiplier on mobile for better touch accuracy
