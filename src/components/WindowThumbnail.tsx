@@ -54,6 +54,7 @@ export function WindowThumbnail({
           isSelected 
             ? "border-accent shadow-[0_0_20px_rgba(77,212,232,0.4)]" 
             : "border-border/50 hover:border-accent/50",
+          uniformAspectRatio ? "aspect-video" : "min-h-[120px]",
           className
         )}
         style={style}
@@ -63,7 +64,7 @@ export function WindowThumbnail({
         <div 
           className={cn(
             "relative overflow-hidden",
-            uniformAspectRatio ? "aspect-video" : "h-full"
+            uniformAspectRatio ? "aspect-video" : "min-h-[120px]"
           )} 
           style={generateThumbnailPattern(process.url)}
         >
@@ -128,7 +129,7 @@ export function WindowThumbnail({
           "relative overflow-hidden",
           uniformAspectRatio 
             ? (featured ? "h-full" : "aspect-video")
-            : "h-full"
+            : (featured ? "h-full" : "min-h-[280px]")
         )} 
         style={generateThumbnailPattern(process.url)}
       >

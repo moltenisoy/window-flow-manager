@@ -30,6 +30,10 @@ export interface AppSettings {
   processBlacklist: string[]
   showMemoryOnThumbnails: boolean
   uniformAspectRatio: boolean
+  autoHideEnabled: boolean
+  autoHideEdgeWidth: number
+  autoHideEdgeHeight: number
+  autoHideDelay: number
 }
 
 export interface QuickLaunchApp {

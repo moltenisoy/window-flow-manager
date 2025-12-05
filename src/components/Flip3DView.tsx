@@ -156,7 +156,10 @@ export function Flip3DView({
   return (
     <div className="relative h-full flex items-center justify-center">
       <div className="relative w-full h-full flex items-center justify-center">
-        <div className="relative" style={{ width: dimensions.width, height: dimensions.height }}>
+        <div className="relative" style={{ 
+          width: dimensions.width, 
+          height: uniformAspectRatio ? dimensions.height : Math.max(dimensions.height, 300)
+        }}>
           {processes.map((process, index) => (
             <div
               key={process.id}
@@ -165,6 +168,7 @@ export function Flip3DView({
                 left: '50%',
                 top: '50%',
                 width: dimensions.width,
+                height: uniformAspectRatio ? 'auto' : Math.max(dimensions.height, 300),
                 ...getCardStyle(index)
               }}
               onMouseDown={(e) => onMouseDown(e, process, index)}

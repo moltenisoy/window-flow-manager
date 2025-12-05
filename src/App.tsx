@@ -27,7 +27,11 @@ const defaultSettings: AppSettings = {
   thumbnailSize: 'medium',
   processBlacklist: [],
   showMemoryOnThumbnails: true,
-  uniformAspectRatio: true
+  uniformAspectRatio: true,
+  autoHideEnabled: false,
+  autoHideEdgeWidth: 50,
+  autoHideEdgeHeight: 80,
+  autoHideDelay: 300
 }
 
 function App() {
@@ -42,9 +46,13 @@ function App() {
   const [dragSize, setDragSize] = useState({ width: 500, height: 350 })
   const [isDocked, setIsDocked] = useState(false)
   const [dockedPosition, setDockedPosition] = useState({ x: 0, y: 0 })
+  const [isHidden, setIsHidden] = useState(false)
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
   const dragStartPos = useRef({ x: 0, y: 0 })
   const dragMode = useRef<'move' | 'resize' | null>(null)
   const longPressTimer = useRef<NodeJS.Timeout | null>(null)
+  const hideTimer = useRef<NodeJS.Timeout | null>(null)
+  const lastWheelClick = useRef<number>(0)
 
   const activeSettings = { ...defaultSettings, ...settings }
 
@@ -114,20 +122,76 @@ function App() {
   }, [selectedIndex, filteredProcesses, isDragging, activeSettings.keyboardShortcuts, currentView])
 
   useEffect(() => {
+    if (!activeSettings.autoHideEnabled) return
+
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY })
+
+      const windowHeight = window.innerHeight
+      const edgeHeightPx = (activeSettings.autoHideEdgeHeight / 100) * windowHeight
+      const isInVerticalZone = e.clientY >= (windowHeight - edgeHeightPx) / 2 && 
+                                e.clientY <= (windowHeight + edgeHeightPx) / 2
+
+      if (hideTimer.current) {
+        clearTimeout(hideTimer.current)
+        hideTimer.current = null
+      }
+
+      if (e.clientX <= activeSettings.autoHideEdgeWidth && isInVerticalZone && isHidden) {
+        hideTimer.current = setTimeout(() => {
+          setIsHidden(false)
+        }, activeSettings.autoHideDelay)
+      } else if (e.clientX > window.innerWidth / 3 && !isHidden) {
+        hideTimer.current = setTimeout(() => {
+          setIsHidden(true)
+        }, activeSettings.autoHideDelay)
+      }
+    }
+
+    const handleMouseDown = (e: MouseEvent) => {
+      if (e.button === 1) {
+        e.preventDefault()
+        const now = Date.now()
+        if (now - lastWheelClick.current < 300) {
+          setIsHidden(prev => !prev)
+        }
+        lastWheelClick.current = now
+      }
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mousedown', handleMouseDown)
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mousedown', handleMouseDown)
+      if (hideTimer.current) {
+        clearTimeout(hideTimer.current)
+      }
+    }
+  }, [activeSettings.autoHideEnabled, activeSettings.autoHideEdgeWidth, activeSettings.autoHideEdgeHeight, activeSettings.autoHideDelay, isHidden])
+
+  useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
-      if (isDragging) return
+      if (isDragging || isHidden) return
       
       e.preventDefault()
-      if (e.deltaY > 0) {
-        setSelectedIndex(prev => (prev < filteredProcesses.length - 1 ? prev + 1 : 0))
-      } else if (e.deltaY < 0) {
-        setSelectedIndex(prev => (prev > 0 ? prev - 1 : filteredProcesses.length - 1))
+      
+      const delta = Math.abs(e.deltaY)
+      const threshold = 50
+      
+      if (delta > threshold) {
+        if (e.deltaY > 0) {
+          setSelectedIndex(prev => (prev < filteredProcesses.length - 1 ? prev + 1 : 0))
+        } else {
+          setSelectedIndex(prev => (prev > 0 ? prev - 1 : filteredProcesses.length - 1))
+        }
       }
     }
 
     window.addEventListener('wheel', handleWheel, { passive: false })
     return () => window.removeEventListener('wheel', handleWheel)
-  }, [filteredProcesses.length, isDragging])
+  }, [filteredProcesses.length, isDragging, isHidden])
 
   useEffect(() => {
     if (selectedIndex >= filteredProcesses.length && filteredProcesses.length > 0) {
@@ -310,10 +374,12 @@ function App() {
 
   const mainContent = (
     <div 
-      className="flex-1 overflow-hidden pointer-events-auto"
+      className="flex-1 overflow-hidden pointer-events-auto transition-all duration-500"
       onContextMenu={handleContextMenu}
       style={{
         backdropFilter: `blur(${activeSettings.blurStrength}px)`,
+        opacity: isHidden ? 0 : 1,
+        transform: isHidden ? 'translateX(-100%)' : 'translateX(0)',
       }}
     >
       {currentView === 'flip3d' && (
@@ -364,6 +430,19 @@ function App() {
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none">
+      {activeSettings.autoHideEnabled && isHidden && (
+        <div 
+          className="fixed left-0 top-1/2 -translate-y-1/2 pointer-events-none z-50 transition-opacity duration-300"
+          style={{
+            width: activeSettings.autoHideEdgeWidth,
+            height: `${activeSettings.autoHideEdgeHeight}%`,
+            opacity: mousePosition.x <= activeSettings.autoHideEdgeWidth ? 0.3 : 0.1
+          }}
+        >
+          <div className="w-full h-full bg-gradient-to-r from-accent/40 to-transparent rounded-r-lg border-r-2 border-accent/50" />
+        </div>
+      )}
+
       <div className="h-full flex">
         {activeSettings.sidebarVisible && activeSettings.sidebarPosition === 'left' && (
           <SidebarThumbnails

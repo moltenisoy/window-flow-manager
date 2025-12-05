@@ -236,6 +236,94 @@ export function SettingsDialog({ open, onOpenChange, settings, onSettingsChange 
 
             <div className="flex items-center justify-between">
               <div className="space-y-1">
+                <Label htmlFor="auto-hide" className="text-base font-semibold">
+                  Auto-Hide Thumbnails
+                </Label>
+                <p className="text-sm text-muted-foreground">
+                  Hide thumbnails and show them by moving mouse to left edge or double-clicking mouse wheel
+                </p>
+              </div>
+              <Switch
+                id="auto-hide"
+                checked={settings.autoHideEnabled}
+                onCheckedChange={(checked) => updateSetting('autoHideEnabled', checked)}
+              />
+            </div>
+
+            {settings.autoHideEnabled && (
+              <div className="space-y-4 ml-6">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="edge-width" className="text-sm font-semibold">
+                      Horizontal Detection Zone
+                    </Label>
+                    <span className="text-sm font-mono text-muted-foreground">
+                      {settings.autoHideEdgeWidth}px
+                    </span>
+                  </div>
+                  <Slider
+                    id="edge-width"
+                    min={20}
+                    max={200}
+                    step={10}
+                    value={[settings.autoHideEdgeWidth]}
+                    onValueChange={([value]) => updateSetting('autoHideEdgeWidth', value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    How far from the left edge the mouse needs to be to trigger show
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="edge-height" className="text-sm font-semibold">
+                      Vertical Detection Zone
+                    </Label>
+                    <span className="text-sm font-mono text-muted-foreground">
+                      {settings.autoHideEdgeHeight}%
+                    </span>
+                  </div>
+                  <Slider
+                    id="edge-height"
+                    min={20}
+                    max={100}
+                    step={5}
+                    value={[settings.autoHideEdgeHeight]}
+                    onValueChange={([value]) => updateSetting('autoHideEdgeHeight', value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Vertical area (centered) where mouse triggers show
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="hide-delay" className="text-sm font-semibold">
+                      Activation Delay
+                    </Label>
+                    <span className="text-sm font-mono text-muted-foreground">
+                      {settings.autoHideDelay}ms
+                    </span>
+                  </div>
+                  <Slider
+                    id="hide-delay"
+                    min={0}
+                    max={1000}
+                    step={50}
+                    value={[settings.autoHideDelay]}
+                    onValueChange={([value]) => updateSetting('autoHideDelay', value)}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    How long to wait before showing/hiding
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <Separator />
+
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
                 <Label htmlFor="sidebar-visible" className="text-base font-semibold">
                   Show Sidebar
                 </Label>
