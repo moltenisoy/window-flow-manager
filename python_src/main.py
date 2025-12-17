@@ -286,13 +286,8 @@ class ProcessCard:
         color = color.lstrip("#")
         if len(color) == 3:
             color = "".join(ch * 2 for ch in color)
-        if len(color) == 8:
-            if color[-2:].lower() in {"ff", "00"}:  # handle RRGGBBAA
-                color = color[:6]
-            elif color[:2].lower() in {"ff", "00"}:  # handle AARRGGBB
-                color = color[2:]
-            else:
-                color = color[:6]
+        elif len(color) == 8:
+            color = color[2:]  # drop leading alpha if provided (AARRGGBB)
         if len(color) != 6:
             return "#000000"
         try:
@@ -345,8 +340,7 @@ class WindowFlowManager:
         self.angle_step = 18
         self.dim_background = self.settings.dim_background
         self.dim_strength = self.settings.background_opacity
-        animation_speed = getattr(self.settings, "animation_speed", 1.0)
-        clamped_speed = max(MIN_ANIMATION_SPEED, min(MAX_ANIMATION_SPEED, animation_speed))
+        clamped_speed = max(MIN_ANIMATION_SPEED, min(MAX_ANIMATION_SPEED, self.settings.animation_speed))
         self.refresh_interval_ms = max(MIN_REFRESH_MS, int(BASE_REFRESH_MS / clamped_speed))
         
         # Initialize process monitor
@@ -595,8 +589,14 @@ class WindowFlowManager:
         max_offset = CAROUSEL_VISIBLE_OFFSET
         start = max(0, self.selected_index - max_offset)
         end = min(len(self.processes), self.selected_index + max_offset + 1)
-        nearby_indices = range(start, end)
-        ordered_indices = sorted(nearby_indices, key=lambda idx: abs(idx - self.selected_index), reverse=True)
+        ordered_indices = []
+        for offset in range(max_offset, -1, -1):
+            left = self.selected_index - offset
+            right = self.selected_index + offset
+            if left >= start:
+                ordered_indices.append(left)
+            if offset != 0 and right < end:
+                ordered_indices.append(right)
         
         for i in ordered_indices:
             process = self.processes[i]
