@@ -6,6 +6,8 @@ A transparent overlay application that displays and manages real running OS proc
 
 - **Real Process Monitoring**: Lists actual running processes using `psutil`
 - **Transparent Overlay**: No background window - only floating process thumbnails
+- **Focused Immersion**: Optional background dimming to spotlight cards
+- **Card Controls**: In-card close button and RAM usage bar on every card
 - **Multiple View Modes**:
   - **3D Flip Carousel**: Navigate through processes with a 3D carousel effect
   - **Stage Manager**: macOS-style layout with featured window and sidebar
@@ -53,6 +55,10 @@ python main.py
 | `3` | Switch to List view |
 | `K` | Kill selected process |
 | `R` | Refresh process list |
+| `Z` / `X` | Decrease / increase carousel spacing |
+| `C` / `V` | Decrease / increase 3D depth & zoom |
+| `B` | Toggle background dimming |
+| Click `✕` | Close the process on a card |
 
 ### Mouse Controls
 
