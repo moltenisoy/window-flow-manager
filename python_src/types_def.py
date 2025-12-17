@@ -69,3 +69,8 @@ class AppSettings:
     show_memory_on_thumbnails: bool = True
     uniform_aspect_ratio: bool = True
     process_blacklist: list = field(default_factory=list)
+    dim_background: bool = True
+    background_opacity: float = 0.55
+    carousel_spacing: int = 320
+    depth_decay: float = 0.18
+    zoom_boost: float = 0.18
