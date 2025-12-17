@@ -38,6 +38,8 @@ BASE_REFRESH_MS = 120
 MIN_ANIMATION_SPEED = 0.5
 MAX_ANIMATION_SPEED = 2.0
 ZOOM_ADJUST_MULTIPLIER = 1.2
+DIM_STIPPLE_THRESHOLD = 0.5
+CAROUSEL_VISIBLE_OFFSET = 4
 
 # Add current directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -229,8 +231,8 @@ class ProcessCard:
         
         if self.on_close:
             proc = self.process
-            def handle_close(_event, p=proc):
-                self.on_close(p)
+            def handle_close(_event):
+                self.on_close(proc)
             for item in (close_bg, close_text):
                 self.canvas.tag_bind(item, "<Button-1>", handle_close)
                 self.canvas.itemconfig(item, cursor="hand2")
@@ -285,7 +287,12 @@ class ProcessCard:
         if len(color) == 3:
             color = "".join(ch * 2 for ch in color)
         if len(color) == 8:
-            color = color[:6]  # drop trailing alpha if provided (RRGGBBAA)
+            if color[-2:].lower() in {"ff", "00"}:  # handle RRGGBBAA
+                color = color[:6]
+            elif color[:2].lower() in {"ff", "00"}:  # handle AARRGGBB
+                color = color[2:]
+            else:
+                color = color[:6]
         if len(color) != 6:
             return "#000000"
         try:
@@ -543,7 +550,7 @@ class WindowFlowManager:
         
         # Optional background dimming to focus on cards
         if self.dim_background:
-            stipple = "gray25" if self.dim_strength >= 0.5 else "gray50"
+            stipple = "gray25" if self.dim_strength >= DIM_STIPPLE_THRESHOLD else "gray50"
             self.canvas.create_rectangle(
                 0, 0, self.screen_width, self.screen_height,
                 fill="#05060f",
@@ -585,7 +592,7 @@ class WindowFlowManager:
         card_width = 280
         card_height = 200
         
-        max_offset = 4
+        max_offset = CAROUSEL_VISIBLE_OFFSET
         start = max(0, self.selected_index - max_offset)
         end = min(len(self.processes), self.selected_index + max_offset + 1)
         nearby_indices = range(start, end)
@@ -609,8 +616,8 @@ class WindowFlowManager:
                 scale += self.zoom_boost
                 opacity = 1.0
             
-            # Only show nearby cards (within 4 positions)
-            if abs(diff) > 4:
+            # Only show nearby cards (within configured positions)
+            if abs(diff) > CAROUSEL_VISIBLE_OFFSET:
                 continue
             
             x = center_x + translate_x
