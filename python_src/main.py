@@ -40,6 +40,11 @@ MAX_ANIMATION_SPEED = 2.0
 ZOOM_ADJUST_MULTIPLIER = 1.2
 DIM_STIPPLE_THRESHOLD = 0.5
 CAROUSEL_VISIBLE_OFFSET = 4
+SHADOW_OFFSET_X = 10
+SHADOW_OFFSET_Y = 18
+SHADOW_STIPPLE = "gray50"
+DIM_STIPPLE_LIGHT = "gray25"
+DIM_STIPPLE_DARK = "gray50"
 
 # Add current directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -101,13 +106,13 @@ class ProcessCard:
         
         # Soft shadow for depth
         if opacity > 0.35 and scale > 0.25:
-            shadow_points = self._rotate_points(points, rotate_point, offset=(10*scale, 18*scale))
+            shadow_points = self._rotate_points(points, rotate_point, offset=(SHADOW_OFFSET_X*scale, SHADOW_OFFSET_Y*scale))
             shadow = self.canvas.create_polygon(
                 shadow_points,
                 fill=self._apply_opacity("#000000", min(1.0, opacity * 0.75)),
                 outline="",
                 smooth=True,
-                stipple="gray50"
+                stipple=SHADOW_STIPPLE
             )
             self.items.append(shadow)
         
@@ -287,7 +292,7 @@ class ProcessCard:
         if len(color) == 3:
             color = "".join(ch * 2 for ch in color)
         elif len(color) == 8:
-            color = color[2:]  # drop leading alpha if provided (AARRGGBB)
+            color = color[:6]  # drop trailing alpha if provided (#RRGGBBAA)
         if len(color) != 6:
             return "#000000"
         try:
@@ -544,7 +549,7 @@ class WindowFlowManager:
         
         # Optional background dimming to focus on cards
         if self.dim_background:
-            stipple = "gray25" if self.dim_strength >= DIM_STIPPLE_THRESHOLD else "gray50"
+            stipple = DIM_STIPPLE_LIGHT if self.dim_strength >= DIM_STIPPLE_THRESHOLD else DIM_STIPPLE_DARK
             self.canvas.create_rectangle(
                 0, 0, self.screen_width, self.screen_height,
                 fill="#05060f",
