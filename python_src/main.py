@@ -31,6 +31,9 @@ import os
 import math
 from typing import Callable, List, Optional
 
+# Shared visual constants
+MAX_MEMORY_MB = 4096.0
+
 # Add current directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -161,7 +164,7 @@ class ProcessCard:
             self.items.append(mem_text)
         
         # RAM usage bar
-        usage_ratio = min(1.0, self.process.memory_mb / 4096.0)
+        usage_ratio = min(1.0, self.process.memory_mb / MAX_MEMORY_MB)
         bar_width = w * 0.65
         bar_height = 10 * scale
         bar_x1 = self.x - bar_width/2
@@ -270,9 +273,18 @@ class ProcessCard:
         """Blend a hex color with black to simulate opacity."""
         opacity = max(0.0, min(1.0, opacity))
         color = color.lstrip("#")
-        r = int(color[0:2], 16)
-        g = int(color[2:4], 16)
-        b = int(color[4:6], 16)
+        if len(color) == 3:
+            color = "".join(ch * 2 for ch in color)
+        if len(color) == 8:
+            color = color[2:]  # drop alpha if provided
+        if len(color) != 6:
+            return "#000000"
+        try:
+            r = int(color[0:2], 16)
+            g = int(color[2:4], 16)
+            b = int(color[4:6], 16)
+        except ValueError:
+            return "#000000"
         r = int(r * opacity)
         g = int(g * opacity)
         b = int(b * opacity)
@@ -317,6 +329,7 @@ class WindowFlowManager:
         self.angle_step = 18
         self.dim_background = self.settings.dim_background
         self.dim_strength = self.settings.background_opacity
+        self.refresh_interval_ms = max(80, int(120 / max(0.5, min(2.0, self.settings.animation_speed))))
         
         # Initialize process monitor
         self.monitor = get_process_monitor()
@@ -509,7 +522,7 @@ class WindowFlowManager:
     def _schedule_ui_refresh(self):
         """Schedule periodic UI refresh for responsive interactions."""
         self._redraw()
-        self.root.after(120, self._schedule_ui_refresh)  # Faster refresh for smoother motion
+        self.root.after(self.refresh_interval_ms, self._schedule_ui_refresh)  # Faster refresh for smoother motion
     
     def _redraw(self):
         """Redraw the entire UI."""
