@@ -258,13 +258,21 @@ class ProcessMonitor:
     def get_system_stats(self) -> dict:
         """Get system statistics."""
         total_memory = sum(p.memory_mb for p in self._processes)
+        try:
+            cpu_percent = psutil.cpu_percent()
+        except Exception:
+            cpu_percent = 0.0
+        try:
+            memory_percent = psutil.virtual_memory().percent
+        except Exception:
+            memory_percent = 0.0
         
         return {
             'total_processes': len(self._processes),
             'total_memory': round(total_memory, 1),
             'average_memory': round(total_memory / len(self._processes), 1) if self._processes else 0,
-            'cpu_percent': psutil.cpu_percent(),
-            'memory_percent': psutil.virtual_memory().percent
+            'cpu_percent': cpu_percent,
+            'memory_percent': memory_percent
         }
     
     def start_auto_refresh(self, interval: float = 3.0):

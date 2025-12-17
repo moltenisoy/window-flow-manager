@@ -33,6 +33,11 @@ from typing import Callable, List, Optional
 
 # Shared visual constants
 MAX_MEMORY_MB = 4096.0
+MIN_REFRESH_MS = 80
+BASE_REFRESH_MS = 120
+MIN_ANIMATION_SPEED = 0.5
+MAX_ANIMATION_SPEED = 2.0
+ZOOM_ADJUST_MULTIPLIER = 1.2
 
 # Add current directory to path for imports
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -93,15 +98,16 @@ class ProcessCard:
         points = self._create_rounded_rect_points(x1, y1, x2, y2, radius)
         
         # Soft shadow for depth
-        shadow_points = self._rotate_points(points, rotate_point, offset=(10*scale, 18*scale))
-        shadow = self.canvas.create_polygon(
-            shadow_points,
-            fill=self._apply_opacity("#000000", min(1.0, opacity * 0.75)),
-            outline="",
-            smooth=True,
-            stipple="gray50"
-        )
-        self.items.append(shadow)
+        if opacity > 0.35 and scale > 0.25:
+            shadow_points = self._rotate_points(points, rotate_point, offset=(10*scale, 18*scale))
+            shadow = self.canvas.create_polygon(
+                shadow_points,
+                fill=self._apply_opacity("#000000", min(1.0, opacity * 0.75)),
+                outline="",
+                smooth=True,
+                stipple="gray50"
+            )
+            self.items.append(shadow)
         
         rotated_points = self._rotate_points(points, rotate_point)
         
@@ -222,8 +228,11 @@ class ProcessCard:
         self.items.extend([close_bg, close_text])
         
         if self.on_close:
+            proc = self.process
+            def handle_close(_event, p=proc):
+                self.on_close(p)
             for item in (close_bg, close_text):
-                self.canvas.tag_bind(item, "<Button-1>", lambda e, proc=self.process: self.on_close(proc))
+                self.canvas.tag_bind(item, "<Button-1>", handle_close)
                 self.canvas.itemconfig(item, cursor="hand2")
         
         return self.items
@@ -276,7 +285,7 @@ class ProcessCard:
         if len(color) == 3:
             color = "".join(ch * 2 for ch in color)
         if len(color) == 8:
-            color = color[2:]  # drop alpha if provided
+            color = color[:6]  # drop trailing alpha if provided (RRGGBBAA)
         if len(color) != 6:
             return "#000000"
         try:
@@ -329,7 +338,9 @@ class WindowFlowManager:
         self.angle_step = 18
         self.dim_background = self.settings.dim_background
         self.dim_strength = self.settings.background_opacity
-        self.refresh_interval_ms = max(80, int(120 / max(0.5, min(2.0, self.settings.animation_speed))))
+        animation_speed = getattr(self.settings, "animation_speed", 1.0)
+        clamped_speed = max(MIN_ANIMATION_SPEED, min(MAX_ANIMATION_SPEED, animation_speed))
+        self.refresh_interval_ms = max(MIN_REFRESH_MS, int(BASE_REFRESH_MS / clamped_speed))
         
         # Initialize process monitor
         self.monitor = get_process_monitor()
@@ -488,7 +499,7 @@ class WindowFlowManager:
         min_depth, max_depth = 0.08, 0.35
         min_zoom, max_zoom = 0.08, 0.35
         self.depth_decay = max(min_depth, min(max_depth, self.depth_decay + delta))
-        self.zoom_boost = max(min_zoom, min(max_zoom, self.zoom_boost + delta * 1.2))
+        self.zoom_boost = max(min_zoom, min(max_zoom, self.zoom_boost + delta * ZOOM_ADJUST_MULTIPLIER))
         self._show_notification(f"3D depth: {self.depth_decay:.2f}")
         self._redraw()
     
@@ -574,7 +585,11 @@ class WindowFlowManager:
         card_width = 280
         card_height = 200
         
-        ordered_indices = sorted(range(len(self.processes)), key=lambda idx: abs(idx - self.selected_index), reverse=True)
+        max_offset = 4
+        start = max(0, self.selected_index - max_offset)
+        end = min(len(self.processes), self.selected_index + max_offset + 1)
+        nearby_indices = range(start, end)
+        ordered_indices = sorted(nearby_indices, key=lambda idx: abs(idx - self.selected_index), reverse=True)
         
         for i in ordered_indices:
             process = self.processes[i]
