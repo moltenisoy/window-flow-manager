@@ -50,8 +50,8 @@ function App() {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 })
   const dragStartPos = useRef({ x: 0, y: 0 })
   const dragMode = useRef<'move' | 'resize' | null>(null)
-  const longPressTimer = useRef<NodeJS.Timeout | null>(null)
-  const hideTimer = useRef<NodeJS.Timeout | null>(null)
+  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastWheelClick = useRef<number>(0)
 
   const activeSettings = { ...defaultSettings, ...settings }

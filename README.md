@@ -1,23 +1,76 @@
-# ✨ Welcome to Your Spark Template!
-You've just launched your brand-new Spark Template Codespace — everything’s fired up and ready for you to explore, build, and create with Spark!
+# Window Flow Manager
 
-This template is your blank canvas. It comes with a minimal setup to help you get started quickly with Spark development.
+Window Flow Manager is a desktop window/process manager with two implementations:
 
-🚀 What's Inside?
-- A clean, minimal Spark environment
-- Pre-configured for local development
-- Ready to scale with your ideas
-  
-🧠 What Can You Do?
+- **Electron + Vite + React + TypeScript** web/desktop app (`src/`, `electron/`)
+- **Python + tkinter transparent overlay** (`python_src/`) that monitors real OS processes with `psutil`
 
-Right now, this is just a starting point — the perfect place to begin building and testing your Spark applications.
+## Features
 
-🧹 Just Exploring?
-No problem! If you were just checking things out and don’t need to keep this code:
+- 3D Flip carousel, Stage Manager grid, and list views
+- Real process monitoring in the Python overlay; process cards in the web app
+- Keyboard and mouse-wheel navigation
+- Drag, resize, and dock interactions
+- Configurable settings (view, blur, auto-hide, blacklist, etc.)
+- System statistics and memory usage display
 
-- Simply delete your Spark.
-- Everything will be cleaned up — no traces left behind.
+## Prerequisites
 
-📄 License For Spark Template Resources 
+- Node.js 18+ and npm (for the web/Electron app)
+- Python 3.8+ (for the overlay)
+- `psutil` (installed via `python_src/requirements.txt`)
 
-The Spark Template files and resources from GitHub are licensed under the terms of the MIT license, Copyright GitHub, Inc.
+## Getting started (web/Electron app)
+
+```bash
+npm install
+npm run dev
+```
+
+Build the web bundle:
+
+```bash
+npm run build
+```
+
+Build a Windows installer:
+
+```bash
+npm run build:win
+```
+
+## Python overlay
+
+```bash
+cd python_src
+pip install -r requirements.txt
+python main.py
+```
+
+The overlay runs fullscreen and on top of other windows. Press `Esc` or `Q` to exit.
+
+## Project structure
+
+```
+.
+├── src/                 # React + TypeScript application
+├── electron/            # Electron main process
+├── python_src/          # Python/tkinter overlay implementation
+├── vite.config.ts       # Vite configuration
+├── tsconfig.json        # TypeScript configuration
+└── package.json         # Node scripts and dependencies
+```
+
+## Scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server |
+| `npm run build` | Type-check build and bundle (`tsc -b --noCheck && vite build`) |
+| `npm run build:win` | Build and package Windows installer |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build |
+
+## License
+
+See `LICENSE`. Spark template resources are licensed under the MIT license (Copyright GitHub, Inc.).
